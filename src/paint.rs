@@ -52,6 +52,49 @@ pub fn fonts(ctx: &Context) {
         def.families.insert(family, keys);
     }
 
+    // Prefer a local font for the selected script. Avoid loading large CJK
+    // collections on every Windows installation when only Latin is needed.
+    let faces: &[&str] = match crate::i18n::current().code {
+        "zh-Hans" => &[
+            "msyh.ttc",
+            "simsun.ttc",
+            "msjh.ttc",
+            "YuGothM.ttc",
+            "ARIAL_UNICODE_MS.ttf",
+        ],
+        "zh-Hant" => &[
+            "msjh.ttc",
+            "msyh.ttc",
+            "simsun.ttc",
+            "YuGothM.ttc",
+            "ARIAL_UNICODE_MS.ttf",
+        ],
+        "ja" => &[
+            "YuGothM.ttc",
+            "msgothic.ttc",
+            "meiryo.ttc",
+            "msyh.ttc",
+            "ARIAL_UNICODE_MS.ttf",
+        ],
+        "ko" => &["malgun.ttf", "gulim.ttc", "ARIAL_UNICODE_MS.ttf"],
+        "ar" => &["tahoma.ttf", "arial.ttf"],
+        _ => &[],
+    };
+    if let Some(data) = faces.iter().find_map(|file| {
+        let bytes = std::fs::read(dir.join(file)).ok()?;
+        ab_glyph::FontRef::try_from_slice(&bytes).ok()?;
+        let mut face = FontData::from_owned(bytes);
+        if *file == "YuGothM.ttc" {
+            // Yu Gothic sits high against the Segoe UI baseline.
+            face.tweak.y_offset_factor = 0.21;
+        }
+        Some(face)
+    }) {
+        def.font_data.insert("script".into(), Arc::new(data));
+        for family in [FontFamily::Proportional, FontFamily::Name("strong".into())] {
+            def.families.get_mut(&family).unwrap().push("script".into());
+        }
+    }
     ctx.set_fonts(def);
     ctx.all_styles_mut(|s| {
         s.text_styles
@@ -110,6 +153,19 @@ pub fn ib(ui: &mut Ui, p: Pos2, name: &str, tip: &str, col: Color32, w: f32) -> 
 }
 pub fn button(ui: &mut Ui, rect: Rect, name: &str, label: &str, bg: Color32, fg: Color32) -> bool {
     let response = target(ui, rect, "");
+    button_face(ui, &response, name, label, bg, fg);
+    response.clicked()
+}
+
+pub fn button_face(
+    ui: &Ui,
+    response: &Response,
+    name: &str,
+    label: &str,
+    bg: Color32,
+    fg: Color32,
+) {
+    let rect = response.rect;
     fill(ui, rect, rect.height() / 2., bg);
     if response.hovered() {
         fill(ui, rect, rect.height() / 2., fade(fg, 0.10))
@@ -117,24 +173,40 @@ pub fn button(ui: &mut Ui, rect: Rect, name: &str, label: &str, bg: Color32, fg:
     if bg.a() < 250 {
         border(ui, rect, rect.height() / 2., fade(fg, 0.2))
     }
-    let size = if rect.height() >= 42. { 15. } else { 13.5 };
-    let width = ui
-        .painter()
-        .layout_no_wrap(label.into(), font(size, true), fg)
-        .size()
-        .x;
-    let start = rect.center() - vec2((width + if name.is_empty() { 0. } else { 24. }) / 2., 0.);
-    icon(ui, start + vec2(8., 0.), name, 16., fg);
+    if response.has_focus() {
+        border(ui, rect.expand(2.), rect.height() / 2. + 2., fg)
+    }
+    let glyph = if name.is_empty() { 0. } else { 23. };
+    let space = (rect.width() - glyph - 16.).max(1.);
+    let mut size = if rect.height() >= 42. { 15. } else { 13.5 };
+    let measure = |size| {
+        ui.painter()
+            .layout_no_wrap(label.into(), font(size, true), fg)
+            .size()
+            .x
+    };
+    let mut width = measure(size);
+    if width > space {
+        size = (size * space / width).max(11.5);
+        width = measure(size);
+        if width > space {
+            response.clone().on_hover_text(label);
+            width = space;
+        }
+    }
+    let start = rect.center() - vec2((width + glyph) / 2., 0.);
+    if !name.is_empty() {
+        icon(ui, start + vec2(8., 0.), name, 16., fg);
+    }
     text(
         ui,
-        start + vec2(if name.is_empty() { 0. } else { 24. }, 0.),
+        start + vec2(glyph, 0.),
         label,
         size,
         true,
         fg,
         width + 2.,
     );
-    response.clicked()
 }
 #[derive(Clone, Copy)]
 pub struct Palette {

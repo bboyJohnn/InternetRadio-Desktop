@@ -341,3 +341,195 @@ fn cancel_filters_keeps_the_current_search_for_the_next_page() {
     s.app.popup(Dialog::Filters);
     assert_eq!(s.app.filter_draft, applied);
 }
+
+// Resolve the real text painted by egui. This also catches empty, clipped or
+// stale picker entries when changing language without restarting the player.
+fn find_label(output: &FullOutput, label: &str) -> Option<Pos2> {
+    output.shapes.iter().find_map(|s| {
+        if let Shape::Text(t) = &s.shape {
+            let at = t.pos + t.galley.size() * 0.5;
+            if t.galley.text() == label && s.clip_rect.contains(at) {
+                return Some(at);
+            }
+        }
+        None
+    })
+}
+
+#[test]
+fn language_picker_changes_live_and_survives_reload() {
+    let mut s = Screen::new();
+    s.app.go(Page::Settings);
+    s.idle();
+    let hit = |s: &mut Screen, label: &str| {
+        let out = s.frame(1320., vec![], Modifiers::NONE);
+        let at = find_label(&out, label).unwrap_or_else(|| panic!("missing {label}"));
+        s.click(at.x, at.y);
+    };
+    let station = s.app.player.current.clone();
+    s.app.filter_draft.language = "german".into();
+    hit(&mut s, "Русский");
+    hit(&mut s, "English");
+    assert_eq!(s.app.lib.settings.language, "en");
+    assert_eq!(s.app.filter_draft.language, "german");
+    assert_eq!(s.app.player.current.id, station.id);
+    let frame = s.frame(1320., vec![], Modifiers::NONE);
+    assert!(find_label(&frame, "Display language").is_some());
+    assert!(find_label(&frame, "Настройки").is_none());
+    let json = serde_json::to_string(&s.app.lib).unwrap();
+    let lib: Library = serde_json::from_str(&json).unwrap();
+    let loaded = Radio::init(&Context::default(), lib, false);
+    assert_eq!(loaded.player.status(), "Ready to play");
+    hit(&mut s, "English");
+    hit(&mut s, "Русский");
+    assert_eq!(s.app.lib.settings.language, "ru");
+    let frame = s.frame(1320., vec![], Modifiers::NONE);
+    assert!(find_label(&frame, "Язык интерфейса").is_some());
+}
+
+#[test]
+fn folder_name_receives_focus_and_keeps_user_text_in_another_language() {
+    let mut s = Screen::new();
+    s.app.lib.settings.language = "en".into();
+    s.app.add_folder();
+    s.idle();
+    s.input(vec![Event::Text("Настройки".into())], Modifiers::NONE);
+    s.key(Key::Enter, Modifiers::NONE);
+    assert_eq!(s.app.dialog, None);
+    assert_eq!(s.app.lib.folders.len(), 1);
+    let folder = s.app.lib.folders[0].clone();
+    assert_eq!(folder.name, "Настройки");
+    s.app.add_folder();
+    s.idle();
+    s.input(vec![Event::Text("Настройки".into())], Modifiers::NONE);
+    s.key(Key::Enter, Modifiers::NONE);
+    assert_eq!(s.app.form_error, "A folder with this name already exists.");
+    assert_eq!(s.app.lib.folders.len(), 1);
+    s.key(Key::Escape, Modifiers::NONE);
+    assert_eq!(s.app.dialog, None);
+    s.app.folder_name = folder.name;
+    s.app.folder_id = folder.id;
+    s.app.popup(Dialog::Folder);
+    s.idle();
+    let frame = s.frame(1320., vec![], Modifiers::NONE);
+    assert!(find_label(&frame, "Rename folder").is_some());
+    s.key(
+        Key::A,
+        Modifiers {
+            command: true,
+            ctrl: true,
+            ..Default::default()
+        },
+    );
+    s.input(vec![Event::Text("Jazz club".into())], Modifiers::NONE);
+    s.key(Key::Enter, Modifiers::NONE);
+    assert_eq!(s.app.lib.folders[0].name, "Jazz club");
+}
+
+#[test]
+fn translated_actions_fit_the_smallest_window() {
+    use crate::i18n::{tr, LANGUAGES};
+    for language in &LANGUAGES {
+        let ctx = Context::default();
+        let mut lib = Library::default();
+        lib.settings.language = language.code.into();
+        let mut a = Radio::init(&ctx, lib, false);
+        a.go(Page::Settings);
+        let small = |a: &mut Radio| {
+            let mut out = FullOutput::default();
+            for _ in 0..4 {
+                out = ctx.run(
+                    RawInput {
+                        screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(860., 590.))),
+                        ..Default::default()
+                    },
+                    |ctx| a.frame(ctx),
+                );
+            }
+            out
+        };
+        let check = |frame: &FullOutput, key: &str| {
+            let label = tr(key);
+            let visible = frame.shapes.iter().any(|s| {
+                if let Shape::Text(t) = &s.shape {
+                    if t.galley.text() == label && !t.galley.elided {
+                        let bounds = Rect::from_min_size(t.pos, t.galley.size());
+                        return s.clip_rect.expand(1.).contains_rect(bounds)
+                            && bounds.bottom() <= 590.
+                            && bounds.right() <= 860.;
+                    }
+                }
+                false
+            });
+            assert!(visible, "{} incomplete {label}", language.code);
+        };
+        let settings = small(&mut a);
+        check(&settings, "Язык интерфейса");
+        a.add_folder();
+        let folder = small(&mut a);
+        for key in [
+            "Название папки",
+            "Создать папку",
+            "Отмена",
+            "Например, «Для работы»",
+        ] {
+            check(&folder, key);
+        }
+        let mut station = a.player.current.clone();
+        station.url = format!("https://example.test/stream?access={}", "x".repeat(1500));
+        station.homepage = "https://example.test".into();
+        a.lib.favorites.push(station.clone());
+        a.station_menu(&station);
+        let actions = small(&mut a);
+        for key in [
+            "Убрать из избранного",
+            "Копировать ссылку",
+            "Сайт станции",
+            "Сейчас в плеере",
+            "Готово",
+        ] {
+            check(&actions, key);
+        }
+        for shape in &actions.shapes {
+            if let Shape::Text(t) = &shape.shape {
+                assert!(!t.galley.text().contains("?access="));
+            }
+        }
+    }
+}
+
+#[test]
+fn station_copy_button_preserves_the_full_stream_url() {
+    let mut s = Screen::new();
+    let mut station = s.app.player.current.clone();
+    station.url = format!(
+        "https://example.test/live?channel=42&value={}",
+        "x".repeat(1000)
+    );
+    s.app.station_menu(&station);
+    s.idle();
+    let frame = s.frame(1320., vec![], Modifiers::NONE);
+    assert!(find_label(&frame, "https://example.test").is_some());
+    let pos = find_label(&frame, "Копировать ссылку").unwrap();
+    s.input(vec![Event::PointerMoved(pos)], Modifiers::NONE);
+    let mut copied = false;
+    for pressed in [true, false] {
+        let out = s.frame(
+            1320.,
+            vec![Event::PointerButton {
+                pos,
+                button: PointerButton::Primary,
+                pressed,
+                modifiers: Modifiers::NONE,
+            }],
+            Modifiers::NONE,
+        );
+        copied |= out
+            .platform_output
+            .commands
+            .iter()
+            .any(|cmd| matches!(cmd,OutputCommand::CopyText(text) if text == &station.url));
+    }
+    assert!(copied);
+    assert!(s.app.dialog.is_none());
+}

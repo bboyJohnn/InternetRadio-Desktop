@@ -1,3 +1,4 @@
+use crate::i18n::{msg, tr};
 use crate::{
     app::{Dialog, Page, Radio},
     catalog::Filters,
@@ -29,6 +30,18 @@ const PRESETS: [(&str, [f32; 6]); 6] = [
     ("Джаз", [2., 1., -1., 2., 1., 3.]),
     ("Электроника", [4., 2., 0., -1., 1., 3.]),
 ];
+fn language_name(ui: &Ui, language: &crate::i18n::Language) -> String {
+    // When the current font doesn't have a different script, the selector
+    // remains legible until we switch to the chosen language's Windows font.
+    if language.code == "ar" {
+        crate::i18n::arabic(language.native)
+    } else if ui.fonts(|f| f.has_glyphs(&font(15., false), language.native)) {
+        language.native.to_owned()
+    } else {
+        language.english.to_owned()
+    }
+}
+
 fn choose(ui: &mut Ui, name: &str, val: &mut String, choices: &[(&str, &str)]) {
     ui.horizontal(|ui| {
         ui.add_sized([144., 32.], Label::new(name).halign(Align::LEFT));
@@ -63,33 +76,33 @@ impl Radio {
         let p = self.p;
         let mut cancel = false;
         let (heading, w) = match &d {
-            Dialog::FillFolder => ("Станции в папке", 450.),
-            Dialog::Style => ("Оформление", 550.),
-            Dialog::Tune => ("Настроить волну", 460.),
-            Dialog::Filters => ("Поиск по параметрам", 480.),
-            Dialog::Eq => ("Эквалайзер", 540.),
-            Dialog::Timer => ("Таймер сна", 440.),
-            Dialog::Keys => ("Сочетания клавиш", 440.),
+            Dialog::FillFolder => (tr("Станции в папке"), 450.),
+            Dialog::Style => (tr("Оформление"), 550.),
+            Dialog::Tune => (tr("Настроить волну"), 460.),
+            Dialog::Filters => (tr("Поиск по параметрам"), 480.),
+            Dialog::Eq => (tr("Эквалайзер"), 540.),
+            Dialog::Timer => (tr("Таймер сна"), 440.),
+            Dialog::Keys => (tr("Сочетания клавиш"), 440.),
             Dialog::Station => (
                 if self.draft.id.is_empty() {
-                    "Добавить станцию"
+                    tr("Добавить станцию")
                 } else {
-                    "Изменить станцию"
+                    tr("Изменить станцию")
                 },
                 450.,
             ),
             Dialog::Folder => (
                 if self.folder_id.is_empty() {
-                    "Создать папку"
+                    tr("Создать папку")
                 } else {
-                    "Переименовать папку"
+                    tr("Переименовать папку")
                 },
                 450.,
             ),
-            Dialog::Actions => ("Радиостанция", 450.),
-            Dialog::ClearHistory => ("Очистить историю?", 450.),
-            Dialog::DeleteFolder => ("Удалить папку?", 450.),
-            Dialog::DeleteStation => ("Удалить станцию?", 450.),
+            Dialog::Actions => (tr("Радиостанция"), 536.),
+            Dialog::ClearHistory => (tr("Очистить историю?"), 450.),
+            Dialog::DeleteFolder => (tr("Удалить папку?"), 450.),
+            Dialog::DeleteStation => (tr("Удалить станцию?"), 450.),
         };
         let id = Id::new(format!("dialog-{d:?}"));
         let mut modal = Modal::new(id);
@@ -101,7 +114,7 @@ impl Radio {
             .frame(
                 Frame::window(&ctx.style())
                     .fill(p.side)
-                    .stroke((1., p.line))
+                    .stroke((1., mix(p.line, p.accent, 0.26)))
                     .inner_margin(24)
                     .corner_radius(21),
             )
@@ -109,12 +122,34 @@ impl Radio {
                 ui.set_width(w);
                 ui.set_max_height(ctx.screen_rect().height() - 88.);
                 let (title, _) = ui.allocate_exact_size(vec2(w, 34.), Sense::hover());
-                text(ui, title.left_center(), heading, 23., true, p.fg, w - 40.);
+                let symbol = match d {
+                    Dialog::Folder if self.folder_id.is_empty() => i::FOLDER_PLUS,
+                    Dialog::Folder | Dialog::FillFolder => i::FOLDER,
+                    Dialog::Actions | Dialog::Station => i::RADIO,
+                    _ => "",
+                };
+                let inset = if symbol.is_empty() {
+                    0.
+                } else {
+                    let center = title.left_center() + vec2(18., 0.);
+                    fill(ui, square(center, 36.), 11., p.tint);
+                    icon(ui, center, symbol, 20., p.accent);
+                    48.
+                };
+                text(
+                    ui,
+                    title.left_center() + vec2(inset, 0.),
+                    heading,
+                    23.,
+                    true,
+                    p.fg,
+                    w - inset - 40.,
+                );
                 if ib(
                     ui,
                     title.right_center() - vec2(15., 0.),
                     i::X,
-                    "Закрыть",
+                    tr("Закрыть"),
                     p.dim,
                     30.,
                 ) {
@@ -122,11 +157,27 @@ impl Radio {
                 }
                 ui.add_space(5.);
 
+                ui.spacing_mut().scroll.floating_width = 5.;
+                ui.spacing_mut().scroll.dormant_handle_opacity = 0.65;
                 ScrollArea::vertical()
                     .max_height((ctx.screen_rect().height() - 138.).max(200.))
                     .auto_shrink([false, true])
                     .show(ui, |ui| {
-                        ui.set_min_width(w - 12.);
+                        let gutter = if matches!(
+                            d,
+                            Dialog::Folder
+                                | Dialog::ClearHistory
+                                | Dialog::DeleteFolder
+                                | Dialog::DeleteStation
+                        ) {
+                            0.
+                        } else {
+                            10.
+                        };
+                        ui.set_width(w - gutter);
+                        if matches!(d, Dialog::Actions | Dialog::Folder) {
+                            ui.spacing_mut().item_spacing.y = 9.;
+                        }
                         match d {
                             Dialog::FillFolder => self.fill_folder(ui),
                             Dialog::Style => self.style_panel(ui),
@@ -136,14 +187,14 @@ impl Radio {
                             Dialog::Timer => self.timer(ui),
                             Dialog::Keys => {
                                 for (label, k) in [
-                                    ("Пауза или эфир", "Пробел"),
-                                    ("Найти станцию", "Ctrl K"),
-                                    ("Переключать станции", "Ctrl ← / →"),
-                                    ("Громкость", "↑ / ↓"),
-                                    ("Выключить звук", "M"),
-                                    ("В избранное", "Ctrl D"),
-                                    ("Мини-плеер", "Ctrl M"),
-                                    ("Назад и вперёд", "Alt ← / →"),
+                                    (tr("Пауза или эфир"), tr("Пробел")),
+                                    (tr("Найти станцию"), "Ctrl K"),
+                                    (tr("Переключать станции"), "Ctrl ← / →"),
+                                    (tr("Громкость"), "↑ / ↓"),
+                                    (tr("Выключить звук"), "M"),
+                                    (tr("В избранное"), "Ctrl D"),
+                                    (tr("Мини-плеер"), "Ctrl M"),
+                                    (tr("Назад и вперёд"), "Alt ← / →"),
                                 ] {
                                     ui.horizontal(|ui| {
                                         ui.label(label);
@@ -158,7 +209,10 @@ impl Radio {
                             _ => self.manage(ui, d.clone()),
                         }
                         if !self.form_error.is_empty() {
-                            ui.colored_label(hex(0xe7717e), &self.form_error);
+                            ui.colored_label(
+                                if p.dark { hex(0xff9ca7) } else { hex(0xaa2040) },
+                                &self.form_error,
+                            );
                         }
                         ui.add_space(5.);
                     });
@@ -187,7 +241,7 @@ impl Radio {
             center(
                 ui,
                 area.center_bottom() + vec2(0., 15.),
-                title,
+                tr(title),
                 14.,
                 active,
                 if active { p.accent } else { p.dim },
@@ -206,16 +260,19 @@ impl Radio {
         ui.add_space(5.);
         choose(
             ui,
-            "Тема",
+            tr("Тема"),
             &mut s.theme,
             &[
-                ("dark", "Тёмная"),
-                ("light", "Светлая"),
-                ("system", "Как в Windows"),
+                ("dark", tr("Тёмная")),
+                ("light", tr("Светлая")),
+                ("system", tr("Как в Windows")),
             ],
         );
         ui.horizontal(|ui| {
-            ui.add_sized([144., 38.], Label::new("Цвет волны").halign(Align::LEFT));
+            ui.add_sized(
+                [144., 38.],
+                Label::new(tr("Цвет волны")).halign(Align::LEFT),
+            );
             for (color, h) in ACCENTS {
                 let (a, resp) = ui.allocate_exact_size(Vec2::splat(35.), Sense::click());
                 let col = hex(u32::from_str_radix(&color[1..], 16).unwrap());
@@ -232,8 +289,8 @@ impl Radio {
         });
         ui.spacing_mut().slider_width = ui.available_width() - 240.;
         for (v, start, end, label, unit) in [
-            (&mut s.wave_hue, 0, 360, "Оттенок", "°"),
-            (&mut s.wave_saturation, 50, 160, "Насыщенность", " %"),
+            (&mut s.wave_hue, 0, 360, tr("Оттенок"), "°"),
+            (&mut s.wave_saturation, 50, 160, tr("Насыщенность"), " %"),
         ] {
             ui.horizontal(|ui| {
                 ui.add_sized([144., 32.], Label::new(label).halign(Align::LEFT));
@@ -244,13 +301,13 @@ impl Radio {
         }
         let (a, _) = ui.allocate_exact_size(vec2(ui.available_width(), 36.), Sense::hover());
         banner(ui, a, s, Palette { bg: p.side, ..p }, self.t, 0.);
-        ui.checkbox(&mut s.wave_motion, "Анимация верхней волны");
+        ui.checkbox(&mut s.wave_motion, tr("Анимация верхней волны"));
         if *s != before {
             self.boost = 1.
         }
         ui.add_space(4.);
         ui.horizontal(|ui| {
-            if ui.button("Сбросить").clicked() {
+            if ui.button(tr("Сбросить")).clicked() {
                 let current = self.lib.settings.clone();
                 self.lib.settings = crate::model::Settings {
                     theme: "dark".into(),
@@ -265,7 +322,7 @@ impl Radio {
             if ui
                 .add_sized(
                     [ui.available_width(), 37.],
-                    Button::new(RichText::new("Готово").strong().color(p.ink))
+                    Button::new(RichText::new(tr("Готово")).strong().color(p.ink))
                         .fill(p.accent)
                         .corner_radius(17),
                 )
@@ -280,41 +337,41 @@ impl Radio {
         let p = self.p;
         ui.colored_label(
             p.dim,
-            "Волна учитывает ваше избранное и историю прослушивания на этом компьютере.",
+            tr("Волна учитывает ваше избранное и историю прослушивания на этом компьютере."),
         );
         ui.add_space(5.);
         let s = &mut self.lib.settings;
         choose(
             ui,
-            "Настроение",
+            tr("Настроение"),
             &mut s.wave_mood,
             &[
-                ("any", "Любое настроение"),
-                ("calm", "Отдых"),
-                ("energy", "Энергия"),
-                ("focus", "Для работы"),
-                ("hits", "Хиты"),
+                ("any", tr("Любое настроение")),
+                ("calm", tr("Отдых")),
+                ("energy", tr("Энергия")),
+                ("focus", tr("Для работы")),
+                ("hits", tr("Хиты")),
             ],
         );
-        let genres: Vec<_> = std::iter::once(("", "Все жанры"))
-            .chain(GENRES.iter().map(|g| (g.0, g.1)))
+        let genres: Vec<_> = std::iter::once(("", tr("Все жанры")))
+            .chain(GENRES.iter().map(|g| (g.0, tr(g.1))))
             .collect();
-        choose(ui, "Жанр", &mut s.wave_genre, &genres);
+        choose(ui, tr("Жанр"), &mut s.wave_genre, &genres);
         let mut interval = s.wave_interval.to_string();
         choose(
             ui,
-            "Смена станций",
+            tr("Смена станций"),
             &mut interval,
             &[
-                ("0", "Вручную"),
-                ("5", "Каждые 5 минут"),
-                ("15", "Каждые 15 минут"),
-                ("30", "Каждые 30 минут"),
-                ("60", "Каждый час"),
+                ("0", tr("Вручную")),
+                ("5", tr("Каждые 5 минут")),
+                ("15", tr("Каждые 15 минут")),
+                ("30", tr("Каждые 30 минут")),
+                ("60", tr("Каждый час")),
             ],
         );
         s.wave_interval = interval.parse().unwrap_or_default();
-        if accept(ui, p, "Включить волну") {
+        if accept(ui, p, tr("Включить волну")) {
             self.changed();
             self.wave(true);
             self.dialog = None;
@@ -323,10 +380,10 @@ impl Radio {
     fn filter_ui(&mut self, ui: &mut Ui) {
         let f = &mut self.filter_draft;
         for (label, val, hint) in [
-            ("Станция", &mut f.name, "Название"),
-            ("Жанр", &mut f.tag, "rock, jazz, pop"),
-            ("Код страны", &mut f.countrycode, "RU, US, DE"),
-            ("Язык", &mut f.language, "russian, english"),
+            (tr("Станция"), &mut f.name, tr("Название")),
+            (tr("Жанр"), &mut f.tag, "rock, jazz, pop"),
+            (tr("Код страны"), &mut f.countrycode, "RU, US, DE"),
+            (tr("Язык"), &mut f.language, "russian, english"),
         ] {
             ui.horizontal(|ui| {
                 ui.add_sized([144., 33.], Label::new(label).halign(Align::LEFT));
@@ -338,10 +395,10 @@ impl Radio {
         }
         choose(
             ui,
-            "Кодек",
+            tr("Кодек"),
             &mut f.codec,
             &[
-                ("", "Любой"),
+                ("", tr("Любой")),
                 ("MP3", "MP3"),
                 ("AAC", "AAC"),
                 ("AAC+", "AAC+"),
@@ -353,31 +410,31 @@ impl Radio {
         ui.horizontal(|ui| {
             ui.add_sized(
                 [144., 32.],
-                Label::new("Битрейт, кбит/с").halign(Align::LEFT),
+                Label::new(tr("Битрейт, кбит/с")).halign(Align::LEFT),
             );
-            ui.label("от");
+            ui.label(tr("от"));
             ui.add(DragValue::new(&mut f.bitrate_min).range(0..=10000));
-            ui.label("до");
+            ui.label(tr("до"));
             ui.add(DragValue::new(&mut f.bitrate_max).range(0..=10000));
-            ui.weak("0 — любой");
+            ui.weak(tr("0 — любой"));
         });
         choose(
             ui,
-            "Сортировка",
+            tr("Сортировка"),
             &mut f.order,
             &[
-                ("", "По популярности"),
-                ("votes", "По оценке"),
-                ("name", "По названию"),
-                ("bitrate", "По битрейту"),
-                ("clicktrend", "В тренде"),
-                ("random", "Вперемешку"),
+                ("", tr("По популярности")),
+                ("votes", tr("По оценке")),
+                ("name", tr("По названию")),
+                ("bitrate", tr("По битрейту")),
+                ("clicktrend", tr("В тренде")),
+                ("random", tr("Вперемешку")),
             ],
         );
-        if ui.button("Сбросить фильтры").clicked() {
+        if ui.button(tr("Сбросить фильтры")).clicked() {
             *f = Filters::default()
         }
-        if accept(ui, self.p, "Искать") {
+        if accept(ui, self.p, tr("Искать")) {
             f.countrycode = f.countrycode.trim().to_ascii_uppercase();
             f.name = f.name.trim().to_string();
             f.tag = f.tag.trim().to_string();
@@ -386,11 +443,11 @@ impl Radio {
                 && (f.countrycode.len() != 2
                     || !f.countrycode.bytes().all(|c| c.is_ascii_alphabetic()))
             {
-                self.form_error = "Укажите двухбуквенный код страны".into();
+                self.form_error = tr("Укажите двухбуквенный код страны").into();
                 return;
             }
             if f.bitrate_max > 0 && f.bitrate_min > f.bitrate_max {
-                self.form_error = "Проверьте диапазон битрейта".into();
+                self.form_error = tr("Проверьте диапазон битрейта").into();
                 return;
             }
             let filters = f.clone();
@@ -403,7 +460,7 @@ impl Radio {
         let before = *eq;
         ui.horizontal_wrapped(|ui| {
             for (name, values) in PRESETS {
-                if ui.selectable_label(*eq == values, name).clicked() {
+                if ui.selectable_label(*eq == values, tr(name)).clicked() {
                     *eq = values
                 }
             }
@@ -411,12 +468,19 @@ impl Radio {
         ui.add_space(10.);
         let w = (ui.available_width() - 50.) / 6.;
         ui.horizontal(|ui| {
-            for (j, freq) in ["60 Гц", "170 Гц", "400 Гц", "1 кГц", "3,5 кГц", "10 кГц"]
-                .iter()
-                .enumerate()
+            for (j, freq) in [
+                tr("60 Гц"),
+                tr("170 Гц"),
+                tr("400 Гц"),
+                tr("1 кГц"),
+                tr("3,5 кГц"),
+                tr("10 кГц"),
+            ]
+            .iter()
+            .enumerate()
             {
                 ui.allocate_ui_with_layout(vec2(w, 218.), Layout::top_down(Align::Center), |ui| {
-                    ui.colored_label(p.accent, format!("{:+.0} дБ", eq[j]));
+                    ui.colored_label(p.accent, msg("{} дБ", &[&format_args!("{:+.0}", eq[j])]));
                     ui.spacing_mut().slider_width = 155.;
                     let (track, resp) =
                         ui.allocate_exact_size(vec2(w - 5., 155.), Sense::click_and_drag());
@@ -445,7 +509,7 @@ impl Radio {
             self.player.audio.equalizer(*eq);
             self.changed()
         }
-        if accept(ui, p, "Готово") {
+        if accept(ui, p, tr("Готово")) {
             self.dialog = None
         }
     }
@@ -455,10 +519,13 @@ impl Radio {
             let s = t.saturating_duration_since(Instant::now()).as_secs();
             ui.colored_label(
                 p.accent,
-                format!("До остановки эфира   {}:{:02}", s / 60, s % 60),
+                msg(
+                    "До остановки эфира   {}:{}",
+                    &[&(s / 60), &format_args!("{:02}", s % 60)],
+                ),
             );
         } else {
-            ui.colored_label(p.dim, "Через сколько минут остановить эфир?");
+            ui.colored_label(p.dim, tr("Через сколько минут остановить эфир?"));
         }
         ui.horizontal(|ui| {
             for minutes in [5, 15, 30, 45, 60, 90, 120] {
@@ -471,11 +538,11 @@ impl Radio {
                 {
                     self.player.deadline = Some(Instant::now() + Duration::from_secs(minutes * 60));
                     self.dialog = None;
-                    self.say(format!("Таймер сна включён на {minutes} мин"))
+                    self.say(msg("Таймер сна включён на {} мин", &[&minutes]))
                 }
             }
         });
-        if self.player.deadline.is_some() && accept(ui, p, "Выключить таймер") {
+        if self.player.deadline.is_some() && accept(ui, p, tr("Выключить таймер")) {
             self.player.deadline = None;
             self.dialog = None
         }
@@ -485,88 +552,235 @@ impl Radio {
         let mut panel = ui.new_child(UiBuilder::new().id_salt("settings").max_rect(r(
             x,
             y,
-            w.min(860.),
-            900.,
+            w.min(920.),
+            1040.,
         )));
         let ui = &mut panel;
         let old = self.lib.settings.clone();
+        let group = Frame::new()
+            .fill(p.side)
+            .stroke((1., p.line))
+            .inner_margin(Margin::symmetric(18, 12))
+            .corner_radius(17);
+        let heading = |ui: &mut Ui, label: &str| {
+            ui.add_space(9.);
+            ui.label(RichText::new(label).font(font(18., true)).color(p.fg));
+        };
         if !self.notice.is_empty() {
             ui.colored_label(
-                hex(0xf19a69),
-                format!("{} Изменения в этом сеансе не сохраняются.", self.notice),
+                if p.dark { hex(0xffbb83) } else { hex(0x9e4420) },
+                msg(
+                    "{} Изменения в этом сеансе не сохраняются.",
+                    &[&self.notice],
+                ),
             );
         }
-        {
-            let items = [
-                ("Цвета, фон и верхняя волна", "Оформление", Dialog::Style),
-                ("Настроение и смена станций", "Моя волна", Dialog::Tune),
-                ("Шесть полос и пресеты", "Эквалайзер", Dialog::Eq),
-                ("Управление с клавиатуры", "Сочетания", Dialog::Keys),
-            ];
-            ui.heading("Интерфейс и звук");
-            for (label, b, d) in items {
-                let (a, _) =
-                    ui.allocate_exact_size(vec2(ui.available_width(), 46.), Sense::hover());
+        group
+            .fill(mix(p.side, p.accent, 0.07))
+            .stroke((1., mix(p.line, p.accent, 0.35)))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.spacing_mut().interact_size.y = 40.;
+                ui.horizontal(|ui| {
+                    let (badge, _) = ui.allocate_exact_size(Vec2::splat(40.), Sense::hover());
+                    fill(ui, badge, 13., p.tint);
+                    icon(ui, badge.center(), i::EARTH, 22., p.accent);
+                    ui.add_space(4.);
+                    ui.label(
+                        RichText::new(tr("Язык интерфейса"))
+                            .font(font(17., true))
+                            .color(p.fg),
+                    );
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let selected = language_name(ui, crate::i18n::current());
+                        ui.visuals_mut().widgets.inactive.weak_bg_fill = p.bg;
+                        ComboBox::from_id_salt("ui-language")
+                            .width(246.)
+                            .height(336.)
+                            .selected_text(RichText::new(selected).size(16.).color(p.fg))
+                            .show_ui(ui, |ui| {
+                                ui.spacing_mut().interact_size.y = 32.;
+                                ui.spacing_mut().item_spacing.y = 2.;
+                                for language in &crate::i18n::LANGUAGES {
+                                    let code = language.code;
+                                    let name = language_name(ui, language);
+                                    if ui
+                                        .selectable_label(
+                                            code == self.lib.settings.language,
+                                            RichText::new(name).size(15.),
+                                        )
+                                        .clicked()
+                                    {
+                                        self.lib.settings.language = code.into();
+                                    }
+                                }
+                            });
+                    });
+                });
+            });
+        heading(ui, tr("Интерфейс и звук"));
+        group.show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 2.;
+            for (glyph, name, description, d) in [
+                (
+                    i::PALETTE,
+                    tr("Оформление"),
+                    tr("Цвета, фон и верхняя волна"),
+                    Dialog::Style,
+                ),
+                (
+                    i::RADIO,
+                    tr("Моя волна"),
+                    tr("Настроение и смена станций"),
+                    Dialog::Tune,
+                ),
+                (
+                    i::SLIDERS_HORIZONTAL,
+                    tr("Эквалайзер"),
+                    tr("Шесть полос и пресеты"),
+                    Dialog::Eq,
+                ),
+                (
+                    i::SETTINGS_2,
+                    tr("Сочетания клавиш"),
+                    tr("Управление с клавиатуры"),
+                    Dialog::Keys,
+                ),
+            ] {
+                let (row, response) =
+                    ui.allocate_exact_size(vec2(ui.available_width(), 46.), Sense::click());
+                let response = response.on_hover_cursor(CursorIcon::PointingHand);
+                if response.hovered() || response.has_focus() {
+                    fill(ui, row, 11., p.tint);
+                }
+                let left = row.left_center();
+                let split = row.width() * 0.44;
+                icon(ui, left + vec2(20., 0.), glyph, 19., p.accent);
+                text(ui, left + vec2(43., 0.), name, 15., true, p.fg, split - 48.);
                 text(
                     ui,
-                    a.left_center(),
+                    left + vec2(split, 0.),
+                    description,
+                    14.,
+                    false,
+                    p.dim,
+                    row.width() - split - 37.,
+                );
+                icon(
+                    ui,
+                    row.right_center() - vec2(16., 0.),
+                    i::CHEVRON_RIGHT,
+                    17.,
+                    p.accent,
+                );
+                if response.clicked() {
+                    self.popup(d)
+                }
+            }
+        });
+        heading(ui, tr("Воспроизведение"));
+        group.show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 2.;
+            let s = &mut self.lib.settings;
+            for (state, label) in [
+                (
+                    &mut s.autoplay,
+                    tr("Включать последнюю станцию при запуске"),
+                ),
+                (
+                    &mut s.reconnect,
+                    tr("Восстанавливать соединение при обрыве"),
+                ),
+                (&mut s.animate, tr("Показывать спектр звука в плеере")),
+                (
+                    &mut s.close_to_tray,
+                    tr("При закрытии оставлять радио в системном трее"),
+                ),
+            ] {
+                let (row, response) =
+                    ui.allocate_exact_size(vec2(ui.available_width(), 38.), Sense::click());
+                let mut response = response
+                    .on_hover_cursor(CursorIcon::PointingHand)
+                    .on_hover_text(label);
+                if response.clicked() {
+                    *state = !*state;
+                    response.mark_changed();
+                }
+                response.widget_info(|| {
+                    WidgetInfo::selected(WidgetType::Checkbox, true, *state, label)
+                });
+                if response.hovered() || response.has_focus() {
+                    fill(ui, row, 10., p.tint);
+                }
+                text(
+                    ui,
+                    row.left_center() + vec2(6., 0.),
                     label,
                     15.,
                     false,
                     p.fg,
-                    a.width() - 180.,
+                    row.width() - 77.,
                 );
-                if button(
+                let track =
+                    Rect::from_center_size(row.right_center() - vec2(29., 0.), vec2(44., 24.));
+                fill(
                     ui,
-                    r(a.right() - 166., a.top() + 4., 166., 37.),
-                    "",
-                    b,
-                    p.card,
-                    p.accent,
-                ) {
-                    self.popup(d)
-                }
-            }
-        }
-        ui.add_space(6.);
-        ui.separator();
-        ui.add_space(6.);
-        ui.heading("Воспроизведение");
-        let s = &mut self.lib.settings;
-        ui.checkbox(&mut s.autoplay, "Включать последнюю станцию при запуске");
-        ui.checkbox(&mut s.reconnect, "Восстанавливать соединение при обрыве");
-        ui.checkbox(&mut s.animate, "Показывать спектр звука в плеере");
-        ui.checkbox(
-            &mut s.close_to_tray,
-            "При закрытии оставлять радио в системном трее",
-        );
-        ui.add_space(5.);
-        ui.separator();
-        ui.add_space(6.);
-        ui.heading("Медиатека");
-        ui.colored_label(
-            p.dim,
-            "Импорт из M3U, M3U8, PLS и JSON. Папки сохраняются в JSON.",
-        );
-        ui.horizontal_wrapped(|ui| {
-            for (name, action) in [
-                ("Импортировать", None),
-                ("Экспорт M3U", Some(false)),
-                ("Экспорт JSON", Some(true)),
-            ] {
-                if ui.button(name).clicked() {
-                    self.file_dialog(action)
-                }
+                    track,
+                    12.,
+                    if *state {
+                        p.accent
+                    } else {
+                        mix(p.card, p.dim, 0.35)
+                    },
+                );
+                let step = ui.ctx().animate_bool(response.id, *state);
+                ui.painter().circle_filled(
+                    track.center() + vec2(-10. + 20. * step, 0.),
+                    8.,
+                    if *state { p.ink } else { p.fg },
+                );
             }
         });
-        ui.add_space(12.);
+        heading(ui, tr("Медиатека"));
+        group.show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.colored_label(
+                p.dim,
+                tr("Импорт из M3U, M3U8, PLS и JSON. Папки сохраняются в JSON."),
+            );
+            ui.horizontal_wrapped(|ui| {
+                for (name, action) in [
+                    (tr("Импортировать"), None),
+                    (tr("Экспорт M3U"), Some(false)),
+                    (tr("Экспорт JSON"), Some(true)),
+                ] {
+                    if ui
+                        .add(
+                            Button::new(RichText::new(name).color(p.fg))
+                                .fill(p.tint)
+                                .corner_radius(10)
+                                .min_size(vec2(144., 38.)),
+                        )
+                        .clicked()
+                    {
+                        self.file_dialog(action)
+                    }
+                }
+            });
+        });
+        ui.add_space(8.);
         ui.colored_label(
             p.dim,
-            format!(
+            msg(
                 "Internet Radio   ·   {}   ·   Rust   ·   Каталог Radio Browser",
-                env!("CARGO_PKG_VERSION")
+                &[&env!("CARGO_PKG_VERSION")],
             ),
         );
+        if old.language != self.lib.settings.language {
+            crate::i18n::select(&self.lib.settings.language);
+            fonts(ui.ctx());
+            ui.ctx().request_repaint();
+        }
         if old != self.lib.settings {
             self.changed()
         }

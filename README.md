@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/bboyJohnn/InternetRadio-Desktop/releases/latest">Release notes &amp; SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/bboyJohnn/InternetRadio-Desktop/releases/latest">Latest release &amp; SHA-256</a> &nbsp; · &nbsp;
   <a href="#build-from-source">Build from source</a> &nbsp; · &nbsp;
   <a href="README.ru.md">По-русски</a>
 </p>
@@ -16,34 +16,64 @@
 
 The player comes with **146 stations** and searches the wider [Radio Browser](https://www.radio-browser.info/) directory. It builds recommendations locally from your favorites and listening history. You don't need an account.
 
+**Version 1.2.0** offers 18 language options and brings playback controls, keyboard shortcuts and library tools together in Settings. The download button points to the latest published build. Check the [release notes](https://github.com/bboyJohnn/InternetRadio-Desktop/releases/latest) for its version.
+
 ![The home screen with My Wave, station artwork, genre shortcuts and the player dock](docs/home.png)
 
 ## First broadcast
 
-1. **Unzip** the [portable edition](https://github.com/bboyJohnn/InternetRadio-Desktop/releases/latest/download/InternetRadio-Portable-Windows-x64.zip) into a folder you can write to. Keep the files together and launch `InternetRadio.exe`. Windows x64 and an internet connection are required.
-2. **Press play** on the white **Слушать** button to start *My Wave*. Or press <kbd>Ctrl</kbd> + <kbd>K</kbd> and enter a station name.
-3. **Keep a discovery.** Press <kbd>Ctrl</kbd> + <kbd>D</kbd> to favorite the current station. Drag its card onto a folder in the sidebar to organize it.
+Use an up-to-date **Windows 10 or 11 x64** system and an internet connection for streaming.
 
-> [!NOTE]
-> The app interface is in Russian. The labels below match what you'll see on screen. The portable ZIP includes the player and its artwork, so you can listen without installing Rust.
+1. **Unzip** the [portable edition](https://github.com/bboyJohnn/InternetRadio-Desktop/releases/latest/download/InternetRadio-Portable-Windows-x64.zip) into a folder you can write to. Keep the files together and launch `InternetRadio.exe`. The ZIP includes the player, artwork and translations. You don't need Rust to run it.
+2. **Switch to English.** A new profile starts in Russian. Click the gear **Настройки** at the bottom of the sidebar and choose **English** in the top dropdown **Язык интерфейса**. The change takes effect immediately.
+3. **Press Listen** on the home screen to start *My Wave*. Or press <kbd>Ctrl</kbd> + <kbd>K</kbd> and enter a station name.
+4. **Save a discovery.** Press <kbd>Ctrl</kbd> + <kbd>D</kbd> to favorite the current station. Drag its card onto a folder in the sidebar to organize it.
+
+## Your language, your stations
+
+**Settings → Display language** changes the interface and country names. The player remembers your choice in your profile. Station names, track titles and your folder names stay as written. To find broadcasts in another language, use the **Language** filter in **Advanced search**.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/settings.png" alt="Settings in English with the display language picker and playback switches in the light theme"></td>
+    <td width="50%"><img src="docs/station.png" alt="Station details in Russian with stream information, queue controls and favorite folders in the dark theme"></td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>Choose how the player behaves</strong><br>In <strong>Settings → Playback</strong>, choose whether to play the last station on startup, reconnect after a drop, show the spectrum or keep playing in the tray when you close the window.</td>
+    <td valign="top"><strong>Open the station menu</strong><br>Click <strong>…</strong> to check the codec and bitrate, copy the stream link or add the station to the queue. Select several folders or create one here. Press <kbd>Enter</kbd> to save its name.</td>
+  </tr>
+</table>
+
+If the station sends a track title, open **…** in the full player to copy it or search for it on **Spotify** or **YouTube Music** in your browser.
+
+<details>
+<summary><strong>All 18 language options and Windows font requirements</strong></summary>
+
+Russian, English, German, French, Spanish, Italian, Brazilian Portuguese, Polish, Ukrainian, Turkish, Dutch, Indonesian, Vietnamese, Simplified Chinese, Traditional Chinese, Japanese, Korean and Arabic.
+
+The translations work offline. The player uses the Windows ICU library for localized country names and Arabic text shaping.
+
+The player uses fonts installed on the PC. If characters appear as squares, install the corresponding language fonts in Windows and reopen the player. Examples include Microsoft YaHei or JhengHei for Chinese, Yu Gothic for Japanese, Malgun Gothic for Korean and Tahoma or Arial for Arabic.
+
+</details>
 
 ## Three ways to tune in
 
 | What you want to hear | Where to start |
 | --- | --- |
-| **A change of scenery every 15 minutes** | Open **Моя волна → Настроить**. Pick a mood and a genre, then choose **Каждые 15 минут**. The player can rotate through up to 28 stations. |
-| **The local sound of another country** | Open **Страны** or use the sliders in the search bar. Combine a country code such as `BR` with a language, a genre, a codec or a bitrate range. |
-| **That one station you bookmarked years ago** | Go to **Мои станции → Добавить станцию** and paste its HTTP or HTTPS stream URL. For a whole playlist, use **Избранное → Импорт**. |
+| **A change of scenery every 15 minutes** | Open **My Wave → Customize**. Pick a mood and a genre, then choose **Every 15 minutes**. The player can rotate through up to 28 stations. |
+| **The local sound of another country** | Open **Countries** or use the sliders in the search bar. Combine a country code such as `BR` with a language, a genre, a codec or a bitrate range. |
+| **That one station you bookmarked years ago** | Go to **My stations → Add station** and paste its HTTP or HTTPS stream URL. For a whole playlist, use **Favorites → Import**. |
 
-Scroll down the home screen for picks that change with the time of day. **Обновить** refreshes your personal selection. Click a station name in the bottom bar to open the full player with a live spectrum.
+Scroll down the home screen for picks that change with the time of day. **Refresh** updates your personal selection. Click a station name in the bottom bar to open the full player with a live spectrum.
 
 <table>
   <tr>
     <td width="50%"><img src="docs/style.png" alt="Theme panel with four scenes and wave color controls"></td>
-    <td width="50%"><img src="docs/eq.png" alt="Six-band equalizer with frequency controls from 60 Hz to 12 kHz"></td>
+    <td width="50%"><img src="docs/eq.png" alt="Six-band equalizer with frequency controls from 60 Hz to 10 kHz"></td>
   </tr>
   <tr>
-    <td valign="top"><strong>Set the scene</strong><br>Open <strong>Оформление</strong> with the palette icon. Pick neon, northern lights, a Tokyo evening or sunset. Tune the wave color and motion. Save with <strong>Готово</strong>.</td>
+    <td valign="top"><strong>Set the scene</strong><br>Open <strong>Appearance</strong> with the palette icon. Pick neon, northern lights, a Tokyo evening or sunset. Tune the wave color and motion. Save with <strong>Done</strong>.</td>
     <td valign="top"><strong>Shape the sound</strong><br>Start with a jazz, rock or electronic preset, then adjust six EQ bands. The moon icon sets a sleep timer that fades the audio over the last 20 seconds.</td>
   </tr>
 </table>
@@ -55,6 +85,8 @@ Scroll down the home screen for picks that change with the time of day. **Обн
 </p>
 
 Press <kbd>Ctrl</kbd> + <kbd>M</kbd> for the always-on-top mini-player. The monitor icon sends the main window to the system tray. Click the radio icon in the tray to bring it back.
+
+Open **Settings → Keyboard shortcuts** for a quick reference.
 
 | Keys | Action | Keys | Action |
 | --- | --- | --- | --- |
@@ -107,6 +139,7 @@ cargo test --locked --lib live_ -- --ignored --nocapture
 ```
 
 - [Interface](src/chrome.rs) and [home feed](src/feed.rs) use egui and eframe. [Artwork](src/art.rs) is cached while the window resizes.
+- [Display languages](src/i18n.rs) use Russian source strings and [17 bundled translations](src/locales). Tests check translation coverage, language switching and dialog layout.
 - [Audio](src/audio.rs) uses Symphonia for decoding and Rodio for playback. The [signal processor](src/audio/dsp.rs) runs the EQ and spectrum analysis.
 - [My Wave](src/recommend.rs) selects stations locally. [Catalog search](src/catalog.rs) queries Radio Browser. [Library storage](src/model.rs) manages standard and portable profiles.
 

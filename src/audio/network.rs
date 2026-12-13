@@ -1,5 +1,6 @@
 //! Cancellable HTTP streams, ICY metadata, radio playlists and unencrypted HLS.
 use super::{Event, Session};
+use crate::i18n::{msg, tr};
 use encoding_rs::{Encoding, WINDOWS_1251, WINDOWS_1252};
 use reqwest::{Client, Response};
 use std::collections::VecDeque;
@@ -24,7 +25,7 @@ fn link(base: &Url, value: &str) -> io::Result<Url> {
     base.join(value)
         .ok()
         .filter(valid)
-        .ok_or_else(|| io::Error::other("Неверная ссылка в плейлисте"))
+        .ok_or_else(|| io::Error::other(tr("Неверная ссылка в плейлисте")))
 }
 
 struct Http {
@@ -85,9 +86,9 @@ impl Http {
         // after entering the decoder's runtime.
         let response = self.wait(async move { request.send().await })?;
         if !response.status().is_success() {
-            return Err(io::Error::other(format!(
+            return Err(io::Error::other(msg(
                 "Станция вернула HTTP {}",
-                response.status()
+                &[&response.status()],
             )));
         }
         Ok(response)
@@ -114,7 +115,9 @@ impl Http {
             };
             bytes.extend_from_slice(&chunk);
         }
-        Err(io::Error::other("Превышен размер плейлиста или сегмента"))
+        Err(io::Error::other(tr(
+            "Превышен размер плейлиста или сегмента",
+        )))
     }
 }
 
@@ -228,7 +231,7 @@ pub(super) fn open(
     let mut url = Url::parse(value.trim())
         .ok()
         .filter(valid)
-        .ok_or_else(|| io::Error::other("Укажите ссылку HTTP или HTTPS без логина и пароля"))?;
+        .ok_or_else(|| io::Error::other(tr("Укажите ссылку HTTP или HTTPS без логина и пароля")))?;
     let http = Http::new(session)?;
     for _ in 0..8 {
         let mut response = http.get(&url, true)?;
@@ -262,17 +265,17 @@ pub(super) fn open(
                     break i;
                 }
                 if prefix.len() >= 16384 {
-                    return Err(io::Error::other("Неизвестный ответ SHOUTcast"));
+                    return Err(io::Error::other(tr("Неизвестный ответ SHOUTcast")));
                 }
                 prefix.extend_from_slice(
                     &http
                         .chunk(&mut response)?
-                        .ok_or_else(|| io::Error::other("Нет заголовка ICY"))?,
+                        .ok_or_else(|| io::Error::other(tr("Нет заголовка ICY")))?,
                 );
             };
             let lines = String::from_utf8_lossy(&prefix[..end]);
             if !lines.starts_with("ICY 200") {
-                return Err(io::Error::other("Станция SHOUTcast недоступна"));
+                return Err(io::Error::other(tr("Станция SHOUTcast недоступна")));
             }
             for line in lines.lines() {
                 if let Some((key, value)) = line.split_once(':') {
@@ -295,9 +298,9 @@ pub(super) fn open(
             || start.starts_with("<!doctype")
             || kind.contains("text/html")
         {
-            return Err(io::Error::other(
+            return Err(io::Error::other(tr(
                 "Нужна прямая ссылка на аудиопоток, а не адрес сайта",
-            ));
+            )));
         }
         if start.starts_with("#extm3u")
             || start.starts_with("[playlist]")
@@ -339,7 +342,7 @@ pub(super) fn open(
             charset,
         }));
     }
-    Err(io::Error::other("Слишком много вложенных плейлистов"))
+    Err(io::Error::other(tr("Слишком много вложенных плейлистов")))
 }
 
 fn playlist_url(url: &Url, text: &str) -> io::Result<Url> {
@@ -376,7 +379,7 @@ fn playlist_url(url: &Url, text: &str) -> io::Result<Url> {
             return Ok(next);
         }
     }
-    Err(io::Error::other("В плейлисте нет радиостанций"))
+    Err(io::Error::other(tr("В плейлисте нет радиостанций")))
 }
 
 struct Hls {
@@ -418,9 +421,11 @@ impl Hls {
                     seconds.trim().parse::<u64>().unwrap_or(2).clamp(1, 8) * 500,
                 );
             } else if line.starts_with("#EXT-X-KEY:") && !line.contains("METHOD=NONE") {
-                return Err(io::Error::other("Зашифрованный HLS не поддерживается"));
+                return Err(io::Error::other(tr("Зашифрованный HLS не поддерживается")));
             } else if line.starts_with("#EXT-X-MAP:") || line.starts_with("#EXT-X-BYTERANGE:") {
-                return Err(io::Error::other("Нужен HLS с аудио AAC, MP3 или MPEG-TS"));
+                return Err(io::Error::other(tr(
+                    "Нужен HLS с аудио AAC, MP3 или MPEG-TS",
+                )));
             } else if line == "#EXT-X-ENDLIST" {
                 self.ended = true;
             } else if line == "#EXT-X-GAP" {
@@ -467,7 +472,7 @@ impl Hls {
                 return Ok(false);
             }
             if start.elapsed() > Duration::from_secs(24) {
-                return Err(io::Error::other("Станция перестала обновлять HLS"));
+                return Err(io::Error::other(tr("Станция перестала обновлять HLS")));
             }
             let response = self.http.get(&self.url, false)?;
             self.url = response.url().clone();
@@ -512,7 +517,7 @@ fn segment(mut bytes: Vec<u8>, pid: &mut Option<u16>) -> io::Result<Vec<u8>> {
         bytes.drain(..(10 + size).min(bytes.len()));
     }
     if bytes.is_empty() {
-        return Err(io::Error::other("Пустой фрагмент HLS"));
+        return Err(io::Error::other(tr("Пустой фрагмент HLS")));
     }
     if bytes.first() != Some(&0x47) || bytes.get(188) != Some(&0x47) {
         return Ok(bytes);
@@ -544,7 +549,7 @@ fn segment(mut bytes: Vec<u8>, pid: &mut Option<u16>) -> io::Result<Vec<u8>> {
         }
     }
     if audio.is_empty() {
-        return Err(io::Error::other("В HLS не найдена аудиодорожка"));
+        return Err(io::Error::other(tr("В HLS не найдена аудиодорожка")));
     }
     Ok(audio)
 }

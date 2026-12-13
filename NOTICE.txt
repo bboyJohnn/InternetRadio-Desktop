@@ -10,5 +10,6 @@ The desktop app icon uses the InternetRadio Android project's store icon.
 The covers wave.png, north.png, city.png and ether.png were generated for this project with OpenAI image generation.
 The animated header and OKLCH colors in src/paint.rs were adapted from BannerWidget in Download Internet Video 1.6 by bboyJohnn (MIT).
 Icon font from lucide-static 1.91.0. See assets/lucide-LICENSE.txt for license text.
-Segoe UI is loaded from the local Windows installation. These system fonts are not redistributed.
+The app uses ICU and system fonts from Windows, including Segoe UI and local script-specific fonts.
+Windows components and system fonts are not redistributed.
 Rust dependencies and versions are listed in Cargo.toml and Cargo.lock.

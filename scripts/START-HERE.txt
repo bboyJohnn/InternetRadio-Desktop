@@ -4,8 +4,12 @@ INTERNET RADIO DESKTOP    /    WINDOWS x64    /    PORTABLE
 2. Run InternetRadio.exe. No installation or Rust toolchain is required.
 3. Press Ctrl+K to find a station. Space plays or pauses. Ctrl+M toggles the mini-player.
 
-The interface is in Russian. On the home screen, the white play button starts
-My Wave. The palette button in the header changes the theme and wave colors.
+The interface starts in Russian. Open Settings (the gear at the bottom of the
+sidebar) and use the first drop-down to select English or another language.
+The change applies immediately. Some scripts need Windows language fonts.
+
+On the home screen, the white play button starts My Wave. The palette button
+in the header changes the theme and wave colors.
 
 Keep portable.flag next to InternetRadio.exe. Your favorites, history and
 settings are saved in Data\library.json. Close the app, including the tray

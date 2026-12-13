@@ -308,3 +308,62 @@ fn previews() {
     radio.mini = true;
     save(&mut radio, "mini", vec2(460., 104.));
 }
+
+#[test]
+#[ignore = "Offline multilingual dialogs at normal and minimum window sizes"]
+fn localization_previews() {
+    use crate::{
+        app::{Dialog, Page, Radio},
+        model::Library,
+    };
+    use egui::vec2;
+    let output = std::env::var_os("RADIO_SHOTS")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    std::fs::create_dir_all(&output).unwrap();
+    for (lang, name, size, light) in [
+        ("ru", "station", vec2(1120., 800.), false),
+        ("ru", "folder", vec2(940., 658.), false),
+        ("ru", "settings", vec2(1150., 884.), false),
+        ("en", "station", vec2(860., 590.), false),
+        ("de", "folder", vec2(860., 590.), true),
+        ("en", "settings", vec2(1100., 760.), true),
+        ("zh-Hans", "settings", vec2(980., 750.), false),
+        ("ja", "folder", vec2(860., 590.), true),
+        ("ko", "station", vec2(940., 740.), false),
+        ("ar", "settings", vec2(1020., 760.), false),
+        ("de", "station", vec2(1100., 800.), true),
+    ] {
+        let ctx = Context::default();
+        let mut lib = Library::default();
+        lib.settings.language = lang.into();
+        if light {
+            lib.settings.theme = "light".into();
+        }
+        let mut a = Radio::init(&ctx, lib, false);
+        match name {
+            "settings" => a.go(Page::Settings),
+            "folder" => a.add_folder(),
+            _ => {
+                a.go(Page::Playing);
+                let mut station = a.player.current.clone();
+                station.url = format!("https://radio.example/live?access={}", "x".repeat(900));
+                station.homepage = "https://radio.example/".into();
+                station.tags = vec!["jazz".into(), "soul".into(), "lo-fi".into()];
+                station.votes = 51;
+                station.clicks = 79;
+                a.draft = station;
+                a.popup(Dialog::Actions);
+            }
+        }
+        render(
+            &ctx,
+            size,
+            output
+                .join(format!("radio-{lang}-{name}.png"))
+                .to_str()
+                .unwrap(),
+            |c| a.frame(c),
+        );
+    }
+}

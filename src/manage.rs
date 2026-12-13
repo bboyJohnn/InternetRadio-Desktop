@@ -1,3 +1,4 @@
+use crate::i18n::{msg, tr};
 use crate::{
     app::{Dialog, Page, Radio},
     icons,
@@ -6,7 +7,7 @@ use crate::{
     player::Phase,
     playlists,
 };
-use eframe::egui::{self, Button, Key, Label, RichText, ScrollArea, TextEdit, Ui};
+use eframe::egui::{self, Key, Label, RichText, ScrollArea, TextEdit, Ui};
 use rfd::FileDialog;
 use std::collections::HashSet;
 use uuid::Uuid;
@@ -29,15 +30,79 @@ fn music_search(title: &str) -> [(&'static str, String); 2] {
     ]
 }
 
-fn field(ui: &mut Ui, label: &str, value: &mut String, hint: &str, max: usize) -> bool {
-    ui.label(label);
-    let response = ui.add(
+// TextEdit's default frame is barely visible against the modal in dark mode.
+// Draw the outline behind the text and reserve the full field as a click target.
+fn input(ui: &mut Ui, value: &mut String, hint: &str, max: usize, width: f32) -> egui::Response {
+    let edge = ui.painter().add(egui::Shape::Noop);
+    let margin = egui::Margin::symmetric(13, 10);
+    let hint_color = if ui.visuals().dark_mode {
+        paint::hex(0xa6abc1)
+    } else {
+        paint::hex(0x656b80)
+    };
+    let response = ui.add_sized(
+        [width, 42.],
         TextEdit::singleline(value)
             .char_limit(max)
-            .hint_text(hint)
-            .desired_width(f32::INFINITY),
+            .hint_text(RichText::new(hint).color(hint_color))
+            .margin(margin)
+            .frame(false)
+            .vertical_align(egui::Align::Center)
+            .desired_width(width),
     );
+    let visuals = ui.visuals();
+    let stroke = if response.has_focus() {
+        visuals.selection.stroke
+    } else if response.hovered() {
+        visuals.widgets.hovered.bg_stroke
+    } else {
+        visuals.widgets.inactive.bg_stroke
+    };
+    ui.painter().set(
+        edge,
+        egui::epaint::RectShape::new(
+            (response.rect + margin).shrink(1.),
+            11,
+            visuals.extreme_bg_color,
+            stroke,
+            egui::StrokeKind::Inside,
+        ),
+    );
+    response
+}
+
+fn submitted(ui: &Ui, response: &egui::Response) -> bool {
     response.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter))
+}
+
+fn field(ui: &mut Ui, label: &str, value: &mut String, hint: &str, max: usize) -> bool {
+    ui.label(RichText::new(label).size(14.).strong());
+    let response = input(ui, value, hint, max, ui.available_width());
+    submitted(ui, &response)
+}
+
+fn action(
+    ui: &mut Ui,
+    width: f32,
+    glyph: &str,
+    label: &str,
+    bg: egui::Color32,
+    fg: egui::Color32,
+) -> bool {
+    let (_, response) = ui.allocate_exact_size(egui::vec2(width, 42.), egui::Sense::click());
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    paint::button_face(ui, &response, glyph, label, bg, fg);
+    response.clicked()
+}
+
+fn stream_preview(url: &str) -> String {
+    // Even the path may carry a short-lived access code. Show only the
+    // origin and let the user copy the complete URL with a single click.
+    url::Url::parse(url)
+        .ok()
+        .filter(|u| matches!(u.scheme(), "http" | "https"))
+        .map(|u| u.origin().unicode_serialization())
+        .unwrap_or_default()
 }
 
 fn optional_link(address: &str, label: &str) -> Result<String, String> {
@@ -46,7 +111,8 @@ fn optional_link(address: &str, label: &str) -> Result<String, String> {
     } else {
         web_url(address).ok_or_else(|| {
             format!(
-                "{label} должен начинаться с http:// или https:// и не содержать логин и пароль."
+                "{label} · {}",
+                tr("Укажите ссылку HTTP или HTTPS без логина и пароля")
             )
         })
     }
@@ -55,45 +121,27 @@ fn optional_link(address: &str, label: &str) -> Result<String, String> {
 impl Radio {
     pub fn manage(&mut self, ui: &mut Ui, dialog: Dialog) {
         match dialog {
-            Dialog::Actions => {
-                ScrollArea::vertical()
-                    .id_salt(("station-actions", &self.draft.id))
-                    .max_height(385.)
-                    .auto_shrink([false, true])
-                    .show(ui, |ui| self.station_actions(ui));
-            }
+            Dialog::Actions => self.station_actions(ui),
             Dialog::Station => self.station_form(ui),
-            Dialog::Folder => {
-                let enter = field(
-                    ui,
-                    "Название папки",
-                    &mut self.folder_name,
-                    "Например, Для работы",
-                    60,
-                );
-                if self.manage_button(ui, "Сохранить") || enter {
-                    match self.store_folder(&self.folder_id.clone(), &self.folder_name.clone()) {
-                        Ok(_) => self.dialog = None,
-                        Err(msg) => self.form_error = msg,
-                    }
-                }
-            }
+            Dialog::Folder => self.folder_dialog(ui),
             Dialog::ClearHistory => {
-                ui.label("Все записи о прослушивании будут удалены. Избранное сохранится.");
-                if self.manage_button(ui, "Очистить историю") {
+                ui.label(tr(
+                    "Все записи о прослушивании будут удалены. Избранное сохранится.",
+                ));
+                if self.manage_button(ui, tr("Очистить историю")) {
                     self.lib.history.clear();
                     self.refresh(false);
                     self.changed();
                     self.dialog = None;
-                    self.say("История очищена");
+                    self.say(tr("История очищена"));
                 }
             }
             Dialog::DeleteStation => {
-                ui.label(format!(
+                ui.label(msg(
                     "«{}» исчезнет из ваших станций, избранного, папок, истории и очереди.",
-                    self.draft.name
+                    &[&self.draft.name],
                 ));
-                if self.manage_button(ui, "Удалить станцию") {
+                if self.manage_button(ui, tr("Удалить станцию")) {
                     self.remove_custom();
                 }
             }
@@ -102,11 +150,11 @@ impl Radio {
                     self.dialog = None;
                     return;
                 };
-                ui.label(format!(
+                ui.label(msg(
                     "Папка «{}» будет удалена. Станции останутся в избранном.",
-                    folder.name
+                    &[&folder.name],
                 ));
-                if self.manage_button(ui, "Удалить папку") {
+                if self.manage_button(ui, tr("Удалить папку")) {
                     let page = Page::Folder(self.folder_id.clone());
                     self.lib.folders.retain(|f| f.id != self.folder_id);
                     if self.page == page {
@@ -116,16 +164,90 @@ impl Radio {
                     self.ahead.retain(|p| p != &page);
                     self.changed();
                     self.dialog = None;
-                    self.say("Папка удалена");
+                    self.say(tr("Папка удалена"));
                 }
             }
             _ => {}
         }
     }
 
+    fn folder_dialog(&mut self, ui: &mut Ui) {
+        let p = self.p;
+        let new = self.folder_id.is_empty();
+        let label = if new {
+            tr("Название папки")
+        } else {
+            tr("Новое название")
+        };
+        let count = self.folder_name.chars().count();
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(label).size(15.).strong().color(p.fg));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    RichText::new(format!("{count} / 60"))
+                        .size(13.)
+                        .color(p.dim),
+                );
+            });
+        });
+        let response = input(
+            ui,
+            &mut self.folder_name,
+            tr("Например, «Для работы»"),
+            60,
+            ui.available_width(),
+        );
+        if std::mem::take(&mut self.focus_folder) {
+            response.request_focus();
+        }
+        if response.changed() {
+            self.form_error.clear();
+        }
+        ui.add_space(9.);
+        let width = (ui.available_width() - ui.spacing().item_spacing.x) * 0.5;
+        let save = ui
+            .horizontal(|ui| {
+                if action(ui, width, "", tr("Отмена"), p.tint, p.fg) {
+                    self.dialog = None;
+                }
+                action(
+                    ui,
+                    width,
+                    if new {
+                        icons::FOLDER_PLUS
+                    } else {
+                        icons::CHECK
+                    },
+                    if new {
+                        tr("Создать папку")
+                    } else {
+                        tr("Сохранить")
+                    },
+                    p.accent,
+                    p.ink,
+                )
+            })
+            .inner;
+        if save || submitted(ui, &response) {
+            match self.store_folder(&self.folder_id.clone(), &self.folder_name.clone()) {
+                Ok(_) => self.dialog = None,
+                Err(msg) => {
+                    self.form_error = msg;
+                    response.request_focus();
+                }
+            }
+        }
+    }
+
     fn manage_button(&self, ui: &mut Ui, label: &str) -> bool {
-        ui.add(Button::new(RichText::new(label).color(self.p.ink).strong()).fill(self.p.accent))
-            .clicked()
+        action(
+            ui,
+            ui.available_width(),
+            "",
+            label,
+            self.p.accent,
+            self.p.ink,
+        )
     }
 
     fn station_actions(&mut self, ui: &mut Ui) {
@@ -133,122 +255,193 @@ impl Radio {
         let own = self.lib.custom.iter().any(|item| item.id == s.id);
         let current = self.player.current.id == s.id;
         let liked = self.liked(&s);
-        ui.horizontal(|ui| {
-            let (rect, _) = ui.allocate_exact_size(egui::Vec2::splat(52.), egui::Sense::hover());
-            if !self.art.logo(ui, &s, rect, 9.) {
-                paint::fill(ui, rect, 9., self.p.tint);
-                paint::icon(ui, rect.center(), icons::RADIO, 26., self.p.accent);
-            }
-            ui.vertical(|ui| {
-                ui.spacing_mut().item_spacing.y = 2.;
-                ui.add(Label::new(RichText::new(&s.name).size(18.).strong()).truncate())
-                    .on_hover_text(&s.name);
-                let country = if s.code.is_empty() {
-                    s.country.clone()
-                } else {
-                    crate::catalog::country(&s.code).to_string()
-                };
-                let mut details = vec![country, s.codec.clone()];
-                if s.hls {
-                    details.push("HLS".into());
-                }
-                if s.bitrate > 0 {
-                    details.push(format!("{} кбит/с", s.bitrate));
-                }
-                details.extend(s.tags.iter().take(2).cloned());
-                details.retain(|s| !s.is_empty());
-                let detail = if details.is_empty() {
-                    s.url.clone()
-                } else {
-                    details.join(" · ")
-                };
-                ui.add(Label::new(RichText::new(detail).color(self.p.dim)).truncate())
-                    .on_hover_text(&s.url);
-            });
-        });
-        egui::CollapsingHeader::new("Сведения о станции")
-            .id_salt(("station-info", &s.id))
-            .show(ui, |ui| {
-                if !s.tags.is_empty() {
-                    ui.label(format!("Жанры и теги — {}", s.tags.join(", ")));
-                }
-                if s.votes > 0 || s.clicks > 0 {
-                    ui.label(format!("Голосов — {}    Переходов — {}", s.votes, s.clicks));
-                }
-                ui.label(RichText::new("Адрес аудиопотока").color(self.p.dim));
-                ui.add(Label::new(&s.url).selectable(true).wrap());
-            });
+        let p = self.p;
+        let origin = stream_preview(&s.url);
+        let country = if s.code.is_empty() {
+            s.country.clone()
+        } else {
+            crate::catalog::country(&s.code)
+        };
+        let mut details = vec![country, s.codec.clone()];
+        if s.hls {
+            details.push("HLS".into());
+        }
+        if s.bitrate > 0 {
+            details.push(msg("{} кбит/с", &[&s.bitrate]));
+        }
+        details.retain(|v| !v.is_empty());
+        let meta = if details.is_empty() {
+            origin.clone()
+        } else {
+            details.join("   ·   ")
+        };
+        let (card, hover) =
+            ui.allocate_exact_size(egui::vec2(ui.available_width(), 88.), egui::Sense::hover());
+        paint::fill(ui, card, 15., paint::mix(p.side, p.accent, 0.095));
+        paint::border(ui, card, 15., paint::mix(p.line, p.accent, 0.23));
+        let logo = paint::square(card.left_center() + egui::vec2(44., 0.), 62.);
+        self.logo(ui, &s, logo, 12.);
+        let position = card.left_center() + egui::vec2(91., 0.);
+        paint::text(
+            ui,
+            position - egui::vec2(0., 12.),
+            &s.name,
+            20.,
+            true,
+            p.fg,
+            card.width() - 103.,
+        );
+        paint::text(
+            ui,
+            position + egui::vec2(0., 15.),
+            &meta,
+            14.,
+            false,
+            p.dim,
+            card.width() - 103.,
+        );
+        hover.on_hover_text(&s.name);
+        ui.add_space(4.);
+        let w = (ui.available_width() - ui.spacing().item_spacing.x) / 2.;
         ui.horizontal(|ui| {
             let favorite = if liked {
-                "Убрать из избранного"
+                tr("Убрать из избранного")
             } else {
-                "В избранное"
+                tr("В избранное")
             };
-            if self.manage_button(ui, favorite) {
+            if action(ui, w, icons::HEART, favorite, p.accent, p.ink) {
                 self.favorite(&s);
                 self.dialog = None;
             }
             let in_queue = self.player.queue.iter().any(|item| item.id == s.id);
-            let label = if current {
-                "Сейчас в плеере"
-            } else if in_queue {
-                "Слушать следующей"
-            } else {
-                "В очередь"
-            };
-            if ui.add_enabled(!current, Button::new(label)).clicked() {
+            if current {
+                let (badge, _) = ui.allocate_exact_size(egui::vec2(w, 42.), egui::Sense::hover());
+                paint::fill(ui, badge, 21., p.tint);
+                paint::icon(
+                    ui,
+                    badge.left_center() + egui::vec2(25., 0.),
+                    icons::RADIO,
+                    18.,
+                    p.accent,
+                );
+                paint::text(
+                    ui,
+                    badge.left_center() + egui::vec2(43., 0.),
+                    tr("Сейчас в плеере"),
+                    14.,
+                    true,
+                    p.accent,
+                    w - 52.,
+                );
+            } else if action(
+                ui,
+                w,
+                icons::LIST_MUSIC,
+                if in_queue {
+                    tr("Слушать следующей")
+                } else {
+                    tr("В очередь")
+                },
+                p.tint,
+                p.fg,
+            ) {
                 if in_queue {
                     self.player.queue.retain(|item| item.id != s.id);
                     let next = (self.player.index() + 1).min(self.player.queue.len());
                     self.player.queue.insert(next, s.clone());
                     self.player.shuffle = false;
-                    self.say("Станция будет следующей");
+                    self.say(tr("Станция будет следующей"));
                 } else {
                     self.player.queue.push(s.clone());
-                    self.say("Станция добавлена в очередь");
+                    self.say(tr("Станция добавлена в очередь"));
                 }
                 self.dialog = None;
             }
         });
-        ui.horizontal_wrapped(|ui| {
-            if ui
-                .button("Копировать ссылку")
-                .on_hover_text(&s.url)
-                .clicked()
-            {
+        let homepage = web_url(&s.homepage);
+        ui.horizontal(|ui| {
+            let width = if homepage.is_none() {
+                ui.available_width()
+            } else {
+                w
+            };
+            if action(
+                ui,
+                width,
+                icons::COPY,
+                tr("Копировать ссылку"),
+                p.tint,
+                p.fg,
+            ) {
                 ui.ctx().copy_text(s.url.clone());
                 self.dialog = None;
-                self.say("Ссылка на поток скопирована");
+                self.say(tr("Ссылка на поток скопирована"));
             }
-            if let Some(url) = web_url(&s.homepage) {
-                if ui.button("Сайт станции").on_hover_text(&url).clicked() {
+            if let Some(url) = homepage {
+                if action(ui, w, icons::EARTH, tr("Сайт станции"), p.tint, p.fg) {
                     if open::that(url).is_ok() {
                         self.dialog = None;
                     } else {
-                        self.form_error = "Не удалось открыть сайт станции.".into();
+                        self.form_error = tr("Не удалось открыть сайт станции.").into();
                     }
                 }
             }
+        });
+        ui.add_space(3.);
+        egui::CollapsingHeader::new(
+            RichText::new(tr("Сведения о станции"))
+                .size(15.)
+                .strong()
+                .color(p.fg),
+        )
+        .id_salt(("station-info", &s.id))
+        .default_open(ui.ctx().screen_rect().height() >= 700.)
+        .show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 3.;
+            let mut row = |label: &str, value: &str| {
+                ui.horizontal(|ui| {
+                    let (key, hint) =
+                        ui.allocate_exact_size(egui::vec2(180., 26.), egui::Sense::hover());
+                    paint::text(ui, key.left_center(), label, 14., false, p.dim, key.width());
+                    hint.on_hover_text(label);
+                    ui.add(
+                        Label::new(RichText::new(value).color(p.fg).size(14.))
+                            .selectable(true)
+                            .truncate(),
+                    )
+                    .on_hover_text(value);
+                });
+            };
+            if !s.tags.is_empty() {
+                row(tr("Жанры и теги"), &s.tags.join(", "));
+            }
+            if s.votes > 0 || s.clicks > 0 {
+                row(
+                    tr("Голоса"),
+                    &format!("{}       {}   {}", s.votes, tr("Переходы"), s.clicks),
+                );
+            }
+            row(tr("Адрес аудиопотока"), &origin);
         });
         if current && !self.player.title.trim().is_empty() {
             ui.add(Label::new(RichText::new(&self.player.title).color(self.p.accent)).truncate())
                 .on_hover_text(&self.player.title);
             ui.horizontal_wrapped(|ui| {
-                if ui.button("Копировать трек").clicked() {
+                if ui.button(tr("Копировать трек")).clicked() {
                     ui.ctx().copy_text(self.player.title.clone());
                     self.dialog = None;
-                    self.say("Название трека скопировано");
+                    self.say(tr("Название трека скопировано"));
                 }
                 for (service, url) in music_search(&self.player.title) {
                     if ui
                         .button(service)
-                        .on_hover_text(format!("Найти трек в {service}"))
+                        .on_hover_text(msg("Найти трек в {}", &[&service]))
                         .clicked()
                     {
                         if open::that(url).is_ok() {
                             self.dialog = None;
                         } else {
-                            self.form_error = format!("Не удалось открыть {service}.");
+                            self.form_error = msg("Не удалось открыть {}.", &[&service]);
                         }
                     }
                 }
@@ -256,22 +449,20 @@ impl Radio {
         }
 
         if own {
-            ui.horizontal(|ui| {
-                if ui.button("Изменить станцию").clicked() {
+            ui.horizontal_wrapped(|ui| {
+                if ui.button(tr("Изменить станцию")).clicked() {
                     self.popup(Dialog::Station);
                 }
-                if ui.button("Удалить станцию").clicked() {
+                if ui.button(tr("Удалить станцию")).clicked() {
                     self.popup(Dialog::DeleteStation);
                 }
             });
         }
         ui.separator();
-        ui.label(RichText::new("Папки избранного").strong());
+        ui.label(RichText::new(tr("Папки избранного")).strong());
         let mut selected = None;
-        ScrollArea::vertical()
-            .id_salt(("folders", &s.id))
-            .max_height(90.)
-            .show(ui, |ui| {
+        if !self.lib.folders.is_empty() {
+            ui.scope(|ui| {
                 ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
                 for (i, folder) in self.lib.folders.iter().enumerate() {
                     let mut checked = folder.ids.contains(&s.id);
@@ -280,6 +471,7 @@ impl Radio {
                     }
                 }
             });
+        }
         if let Some((index, add)) = selected {
             if add {
                 self.lib.folders[index].ids.push(s.id.clone());
@@ -298,33 +490,52 @@ impl Radio {
         let mut name = ui
             .data_mut(|d| d.remove_temp::<String>(key))
             .unwrap_or_default();
-        ui.horizontal(|ui| {
-            let edit = ui.add(
-                TextEdit::singleline(&mut name)
-                    .desired_width(ui.available_width() - 195.)
-                    .hint_text("Новая папка")
-                    .char_limit(60),
-            );
-            if ui.button("Создать").clicked()
-                || (edit.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)))
-            {
-                match self.store_folder("", &name) {
-                    Ok(i) => {
-                        self.lib.folders[i].ids.push(s.id.clone());
-                        if !self.liked(&s) {
-                            self.lib.favorites.insert(0, s.clone());
-                        }
-                        name.clear();
-                        self.dialog = None;
-                        self.say("Станция добавлена в новую папку");
-                    }
-                    Err(msg) => self.form_error = msg,
+        let create = ui
+            .horizontal(|ui| {
+                let edit = input(
+                    ui,
+                    &mut name,
+                    tr("Новая папка"),
+                    60,
+                    ui.available_width() - 166.,
+                );
+                if edit.changed() {
+                    self.form_error.clear()
                 }
+                action(
+                    ui,
+                    158.,
+                    icons::FOLDER_PLUS,
+                    tr("Создать"),
+                    p.tint,
+                    p.accent,
+                ) || submitted(ui, &edit)
+            })
+            .inner;
+        if create {
+            match self.store_folder("", &name) {
+                Ok(i) => {
+                    self.lib.folders[i].ids.push(s.id.clone());
+                    if !self.liked(&s) {
+                        self.lib.favorites.insert(0, s.clone());
+                    }
+                    name.clear();
+                    self.dialog = None;
+                    self.say(tr("Станция добавлена в новую папку"));
+                }
+                Err(msg) => self.form_error = msg,
             }
-            if self.manage_button(ui, "Готово") {
-                self.dialog = None;
-            }
-        });
+        }
+        if action(
+            ui,
+            ui.available_width(),
+            icons::CHECK,
+            tr("Готово"),
+            p.accent,
+            p.ink,
+        ) {
+            self.dialog = None;
+        }
         if !name.is_empty() && self.dialog == Some(Dialog::Actions) {
             ui.data_mut(|d| d.insert_temp(key, name));
         }
@@ -346,7 +557,7 @@ impl Radio {
                 TextEdit::singleline(&mut query)
                     .desired_width(f32::INFINITY)
                     .char_limit(120)
-                    .hint_text("Найти станцию в избранном"),
+                    .hint_text(tr("Найти станцию в избранном")),
             );
         } else {
             query.clear();
@@ -360,9 +571,11 @@ impl Radio {
             .collect();
         let mut toggle = None;
         if self.lib.favorites.is_empty() {
-            ui.label("Добавьте станцию в избранное, нажав на сердце рядом с её названием.");
+            ui.label(tr(
+                "Добавьте станцию в избранное, нажав на сердце рядом с её названием.",
+            ));
         } else if stations.is_empty() {
-            ui.label("Нет совпадений. Попробуйте другое название.");
+            ui.label(tr("Нет совпадений. Попробуйте другое название."));
         } else {
             let members: HashSet<_> = folder.ids.iter().map(String::as_str).collect();
             let row_height = ui.spacing().interact_size.y;
@@ -393,7 +606,7 @@ impl Radio {
             }
             self.changed();
         }
-        if self.manage_button(ui, "Готово") {
+        if self.manage_button(ui, tr("Готово")) {
             self.dialog = None;
         } else if !query.is_empty() {
             ui.data_mut(|d| d.insert_temp(key, query));
@@ -403,7 +616,7 @@ impl Radio {
     fn store_folder(&mut self, id: &str, name: &str) -> Result<usize, String> {
         let name = clean(name, 60);
         if name.is_empty() {
-            return Err("Введите название папки.".into());
+            return Err(tr("Введите название папки.").into());
         }
         let lower = name.to_lowercase();
         if self
@@ -412,7 +625,7 @@ impl Radio {
             .iter()
             .any(|f| f.id != id && f.name.to_lowercase() == lower)
         {
-            return Err("Папка с таким названием уже есть.".into());
+            return Err(tr("Папка с таким названием уже есть.").into());
         }
         let index = if id.is_empty() {
             self.lib.folders.push(Folder {
@@ -427,7 +640,7 @@ impl Radio {
                 .folders
                 .iter()
                 .position(|f| f.id == id)
-                .ok_or("Папка уже удалена.")?;
+                .ok_or(tr("Папка уже удалена."))?;
             self.lib.folders[i].name = name;
             i
         };
@@ -439,39 +652,39 @@ impl Radio {
         ui.spacing_mut().item_spacing.y = 5.;
         let item = &mut self.draft;
         let new = item.id.is_empty();
-        let mut enter = field(ui, "Название", &mut item.name, "Моя станция", 120);
+        let mut enter = field(ui, tr("Название"), &mut item.name, tr("Моя станция"), 120);
         enter |= field(
             ui,
-            "Ссылка на аудиопоток",
+            tr("Ссылка на аудиопоток"),
             &mut item.url,
             "https://…/stream.mp3",
             4096,
         );
         enter |= field(
             ui,
-            "Ссылка на логотип",
+            tr("Ссылка на логотип"),
             &mut item.logo,
-            "Необязательно",
+            tr("Необязательно"),
             4096,
         );
         enter |= field(
             ui,
-            "Сайт станции",
+            tr("Сайт станции"),
             &mut item.homepage,
-            "Необязательно",
+            tr("Необязательно"),
             4096,
         );
         if item.tags.is_empty() {
             item.tags.push(String::new());
         }
-        enter |= field(ui, "Жанр", &mut item.tags[0], "Например, jazz", 80);
+        enter |= field(ui, tr("Жанр"), &mut item.tags[0], tr("Например, jazz"), 80);
         ui.add_space(5.);
         if self.manage_button(
             ui,
             if new {
-                "Добавить станцию"
+                tr("Добавить станцию")
             } else {
-                "Сохранить"
+                tr("Сохранить")
             },
         ) || enter
         {
@@ -486,12 +699,13 @@ impl Radio {
         let new = s.id.is_empty();
         s.name = clean(&s.name, 120);
         if s.name.is_empty() {
-            return Err("Введите название станции.".into());
+            return Err(tr("Введите название станции.").into());
         }
-        s.url =
-            web_url(&s.url).ok_or("Укажите ссылку на поток HTTP или HTTPS без логина и пароля.")?;
-        s.logo = optional_link(&s.logo, "Адрес логотипа")?;
-        s.homepage = optional_link(&s.homepage, "Адрес сайта")?;
+        s.url = web_url(&s.url).ok_or(tr(
+            "Укажите ссылку на поток HTTP или HTTPS без логина и пароля.",
+        ))?;
+        s.logo = optional_link(&s.logo, tr("Адрес логотипа"))?;
+        s.homepage = optional_link(&s.homepage, tr("Адрес сайта"))?;
         s.hls = false;
         s.sanitize();
         if self
@@ -501,21 +715,21 @@ impl Radio {
             .chain(&self.lib.favorites)
             .any(|c| c.id != s.id && c.url == s.url)
         {
-            return Err("Этот аудиопоток уже есть в вашей медиатеке.".into());
+            return Err(tr("Этот аудиопоток уже есть в вашей медиатеке.").into());
         }
         if new {
             s.id = format!("custom-{}", Uuid::new_v4());
             self.lib.custom.insert(0, s.clone());
             self.lib.favorites.insert(0, s);
             self.go(Page::Custom);
-            self.say("Станция добавлена в избранное и в «Мои станции»");
+            self.say(tr("Станция добавлена в избранное и в «Мои станции»"));
         } else {
             let own = self
                 .lib
                 .custom
                 .iter_mut()
                 .find(|c| c.id == s.id)
-                .ok_or("Станция уже удалена.")?;
+                .ok_or(tr("Станция уже удалена."))?;
             *own = s.clone();
             for entry in self
                 .lib
@@ -543,7 +757,7 @@ impl Radio {
                     }
                 }
             }
-            self.say("Изменения сохранены");
+            self.say(tr("Изменения сохранены"));
         }
         self.dialog = None;
         self.changed();
@@ -588,22 +802,22 @@ impl Radio {
         self.dialog = None;
         self.changed();
         self.refresh(false);
-        self.say("Станция удалена");
+        self.say(tr("Станция удалена"));
     }
 
     pub fn file_dialog(&mut self, export: Option<bool>) {
         if let Some(json) = export {
             if self.lib.favorites.is_empty() && (!json || self.lib.folders.is_empty()) {
-                self.say("В избранном пока нет станций");
+                self.say(tr("В избранном пока нет станций"));
                 return;
             }
             let (label, ext) = if json {
-                ("Медиатека с папками", "json")
+                (crate::i18n::native("Медиатека с папками"), "json")
             } else {
-                ("Плейлист M3U", "m3u")
+                (crate::i18n::native("Плейлист M3U"), "m3u")
             };
             let Some(path) = FileDialog::new()
-                .set_title("Сохранить избранное")
+                .set_title(crate::i18n::native("Сохранить избранное"))
                 .add_filter(label, &[ext])
                 .set_file_name(format!("Internet Radio.{ext}"))
                 .save_file()
@@ -611,14 +825,14 @@ impl Radio {
                 return;
             };
             match playlists::export(&path, &self.lib, json) {
-                Ok(()) => self.say("Избранное сохранено в файл"),
+                Ok(()) => self.say(tr("Избранное сохранено в файл")),
                 Err(msg) => self.say(msg),
             }
         } else {
             let Some(path) = FileDialog::new()
-                .set_title("Импорт станций")
+                .set_title(crate::i18n::native("Импорт станций"))
                 .add_filter(
-                    "Плейлисты и медиатека",
+                    crate::i18n::native("Плейлисты и медиатека"),
                     &["m3u", "m3u8", "pls", "json", "txt"],
                 )
                 .pick_file()
@@ -650,7 +864,7 @@ impl Radio {
                     self.changed();
                     self.refresh(false);
                     self.go(Page::Favorites);
-                    self.say(format!("Новых станций в избранном — {n}"));
+                    self.say(msg("Новых станций в избранном — {}", &[&n]));
                 }
                 Err(msg) => self.say(msg),
             }
@@ -662,6 +876,16 @@ impl Radio {
 mod tests {
     use super::*;
     use crate::model::{Entry, Library};
+
+    #[test]
+    fn preview_shows_origin_only_even_with_long_stream_parameters() {
+        let url = format!(
+            "https://example.test:8080/private/stream?access={}#frag",
+            "x".repeat(1500)
+        );
+        assert_eq!(stream_preview(&url), "https://example.test:8080");
+        assert_eq!(stream_preview("invalid"), "");
+    }
 
     fn offline() -> Radio {
         Radio::init(&egui::Context::default(), Library::default(), false)

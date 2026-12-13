@@ -1,3 +1,4 @@
+use crate::i18n::{msg, tr};
 use crate::{
     app::{Dialog, Page, Radio},
     icons as i,
@@ -125,13 +126,13 @@ impl Radio {
             ui,
             pos2(w - 54., 21.),
             i::MAXIMIZE_2,
-            "Полный размер",
+            tr("Полный размер"),
             p.dim,
             30.,
         ) {
             self.switch_mini(ui.ctx())
         }
-        if ib(ui, pos2(w - 21., 21.), i::X, "Закрыть", p.dim, 30.) {
+        if ib(ui, pos2(w - 21., 21.), i::X, tr("Закрыть"), p.dim, 30.) {
             ui.ctx().send_viewport_cmd(ViewportCommand::Close)
         }
         self.controls(ui, pos2(155., 76.), 34.);
@@ -233,7 +234,7 @@ impl Radio {
         text(
             ui,
             pos2(94., y + 14.),
-            "Радиостанции со всего мира",
+            tr("Радиостанции со всего мира"),
             13.,
             false,
             WHITE,
@@ -255,11 +256,17 @@ impl Radio {
             )
         }
         for (f, n, t, x, off) in [
-            (false, i::CHEVRON_LEFT, "Назад", sx, self.back.is_empty()),
+            (
+                false,
+                i::CHEVRON_LEFT,
+                tr("Назад"),
+                sx,
+                self.back.is_empty(),
+            ),
             (
                 true,
                 i::CHEVRON_RIGHT,
-                "Вперёд",
+                tr("Вперёд"),
                 sx + 32.,
                 self.ahead.is_empty(),
             ),
@@ -278,7 +285,7 @@ impl Radio {
         let pal = pos2(w - 192., y);
         fill(ui, square(pal, 37.), 19., glass);
         border(ui, square(pal, 37.), 19., edge);
-        if ib(ui, pal, i::PALETTE, "Оформление", WHITE, 36.) {
+        if ib(ui, pal, i::PALETTE, tr("Оформление"), WHITE, 36.) {
             self.popup(Dialog::Style)
         }
         let lucky = r(
@@ -287,27 +294,32 @@ impl Radio {
             lerp(40.0..=185.0, k),
             36.,
         );
-        let resp = target(ui, lucky, "Случайная станция");
+        let resp = target(ui, lucky, tr("Случайная станция"));
         if resp.hovered() {
             fill(ui, lucky, 19., glass)
         }
         icon(ui, pos2(lucky.left() + 20., y), i::DICE_5, 18., WHITE);
-        // Reveal whole words as room opens up, without reflowing the search field.
-        let mut left = lucky.left() + 37.;
-        for word in ["Случайная", "станция"] {
-            let galley = ui
-                .painter()
-                .layout_no_wrap(word.into(), font(14., true), WHITE);
-            let spare = lucky.right() - left - galley.size().x;
-            if spare <= 0. {
-                break;
-            }
-            let at = pos2(left, y - galley.size().y * 0.5);
-            left += galley.size().x + 4.;
-            ui.painter().galley_with_override_text_color(
-                at,
-                galley,
-                fade(WHITE, (spare / 9.).min(1.)),
+        // Treat the translated label as one unit. Partial words can change
+        // the meaning, especially for right-to-left labels.
+        let title = tr("Случайная станция");
+        let left = lucky.left() + 37.;
+        let space = lucky.right() - left;
+        let width = ui
+            .painter()
+            .layout_no_wrap(title.into(), font(14., true), WHITE)
+            .size()
+            .x;
+        let opacity = remap_clamp(space / width.max(1.), 0.83..=0.96, 0.0..=1.0);
+        if opacity > 0. {
+            let size = (14. * (space - 2.) / width.max(1.)).clamp(11.5, 14.);
+            text(
+                ui,
+                pos2(left, y),
+                title,
+                size,
+                true,
+                fade(WHITE, opacity),
+                space + 2.,
             );
         }
         if resp.clicked() {
@@ -340,7 +352,7 @@ impl Radio {
                 .id(id)
                 .frame(false)
                 .vertical_align(Align::Center)
-                .hint_text(RichText::new("Поиск станций").color(fade(WHITE, 0.88)))
+                .hint_text(RichText::new(tr("Поиск станций")).color(fade(WHITE, 0.88)))
                 .text_color(WHITE)
                 .char_limit(180)
                 .font(font(15., false))
@@ -359,17 +371,17 @@ impl Radio {
             ui,
             pos2(search.right() - 23., y),
             i::SLIDERS_HORIZONTAL,
-            "Фильтры",
+            tr("Фильтры"),
             WHITE,
             31.,
         ) {
             self.popup(Dialog::Filters)
         }
         for (j, (n, t)) in [
-            (i::X, "Закрыть"),
-            (i::SQUARE, "Развернуть"),
-            (i::MINUS, "Свернуть"),
-            (i::MONITOR_DOWN, "Скрыть в трей"),
+            (i::X, tr("Закрыть")),
+            (i::SQUARE, tr("Развернуть")),
+            (i::MINUS, tr("Свернуть")),
+            (i::MONITOR_DOWN, tr("Скрыть в трей")),
         ]
         .iter()
         .enumerate()
@@ -419,13 +431,13 @@ impl Radio {
             .show(&mut child, |ui| {
                 let mut y = ui.max_rect().top();
                 for (j, (page, n, t)) in [
-                    (Page::Home, i::HOUSE, "Главная"),
-                    (Page::Genres, i::DISC_3, "Жанры"),
-                    (Page::World, i::EARTH, "Страны"),
-                    (Page::Mixes, i::LIBRARY, "Подборки"),
-                    (Page::Favorites, i::HEART, "Избранное"),
-                    (Page::History, i::HISTORY, "История"),
-                    (Page::Custom, i::RADIO_TOWER, "Мои станции"),
+                    (Page::Home, i::HOUSE, tr("Главная")),
+                    (Page::Genres, i::DISC_3, tr("Жанры")),
+                    (Page::World, i::EARTH, tr("Страны")),
+                    (Page::Mixes, i::LIBRARY, tr("Подборки")),
+                    (Page::Favorites, i::HEART, tr("Избранное")),
+                    (Page::History, i::HISTORY, tr("История")),
+                    (Page::Custom, i::RADIO_TOWER, tr("Мои станции")),
                 ]
                 .into_iter()
                 .enumerate()
@@ -435,7 +447,7 @@ impl Radio {
                         text(
                             ui,
                             pos2(x + 14., y + h * 0.45),
-                            "Медиатека",
+                            tr("Медиатека"),
                             12.5,
                             false,
                             p.dim,
@@ -452,7 +464,7 @@ impl Radio {
                 text(
                     ui,
                     pos2(x + 14., y + h * 0.45),
-                    "Папки",
+                    tr("Папки"),
                     12.5,
                     false,
                     p.dim,
@@ -462,7 +474,7 @@ impl Radio {
                     ui,
                     pos2(x + w - 22., y + h * 0.45),
                     i::PLUS,
-                    "Создать папку",
+                    tr("Создать папку"),
                     p.dim,
                     29.,
                 ) {
@@ -474,7 +486,7 @@ impl Radio {
                         ui,
                         r(x, y, w, h - 3.),
                         i::FOLDER_PLUS,
-                        "Создать папку",
+                        tr("Создать папку"),
                         false,
                         false,
                     )
@@ -504,7 +516,7 @@ impl Radio {
                                     }
                                 }
                                 self.changed();
-                                self.say(format!("Станция в папке «{}»", folder.name));
+                                self.say(msg("Станция в папке «{}»", &[&folder.name]));
                             }
                         }
                     }
@@ -515,7 +527,7 @@ impl Radio {
             ui,
             r(x, a.bottom() - 2. * h - 12., w, h - 3.),
             i::CIRCLE_PLUS,
-            "Добавить станцию",
+            tr("Добавить станцию"),
             false,
             true,
         ) {
@@ -525,7 +537,7 @@ impl Radio {
             ui,
             r(x, a.bottom() - h - 12., w, h - 3.),
             i::SETTINGS,
-            "Настройки",
+            tr("Настройки"),
             self.page == Page::Settings,
             false,
         ) {
@@ -566,9 +578,9 @@ impl Radio {
             ui,
             square(at, w),
             if liked {
-                "Убрать из избранного"
+                tr("Убрать из избранного")
             } else {
-                "В избранное"
+                tr("В избранное")
             },
         );
         if resp.hovered() {
@@ -597,7 +609,7 @@ impl Radio {
             ui,
             r(gap, a.top() + 6., end - gap - 28., a.height() - 12.),
             if self.player.error.is_empty() {
-                "Открыть плеер"
+                tr("Открыть плеер")
             } else {
                 &self.player.error
             },
@@ -639,7 +651,7 @@ impl Radio {
             ui,
             pos2(c.x - gap, y),
             i::SHUFFLE,
-            "В случайном порядке",
+            tr("В случайном порядке"),
             if self.player.shuffle { p.accent } else { p.dim },
             34.,
         ) {
@@ -650,9 +662,12 @@ impl Radio {
             .deadline
             .map(|d| d.saturating_duration_since(Instant::now()).as_secs());
         let tip = if let Some(s) = sleep {
-            format!("Осталось {}:{:02}", s / 60, s % 60)
+            msg(
+                "Осталось {}:{}",
+                &[&(s / 60), &format_args!("{:02}", s % 60)],
+            )
         } else {
-            "Таймер сна".into()
+            tr("Таймер сна").into()
         };
         if ib(
             ui,
@@ -684,7 +699,7 @@ impl Radio {
             } else {
                 i::MAXIMIZE_2
             },
-            "Плеер",
+            tr("Плеер"),
             p.dim,
             32.,
         ) {
@@ -695,7 +710,7 @@ impl Radio {
             ui,
             pos2(bx, y),
             i::PICTURE_IN_PICTURE_2,
-            "Мини-плеер · Ctrl M",
+            tr("Мини-плеер · Ctrl M"),
             p.dim,
             33.,
         ) {
@@ -704,14 +719,14 @@ impl Radio {
         bx -= lerp(110.0..=158.0, k);
         self.volume_ui(ui, pos2(bx, y), lerp(65.0..=105.0, k));
         bx -= step;
-        if ib(ui, pos2(bx, y), i::SETTINGS_2, "Эквалайзер", p.dim, 33.) {
+        if ib(ui, pos2(bx, y), i::SETTINGS_2, tr("Эквалайзер"), p.dim, 33.) {
             self.popup(Dialog::Eq)
         }
         if ib(
             ui,
             pos2(bx - step, y),
             i::LIST_MUSIC,
-            "Очередь",
+            tr("Очередь"),
             if self.page == Page::Queue {
                 p.accent
             } else {
@@ -736,7 +751,7 @@ impl Radio {
             ui,
             c - vec2(gap, 0.),
             i::SKIP_BACK,
-            "Предыдущая станция",
+            tr("Предыдущая станция"),
             p.fg,
             37.,
         ) {
@@ -746,7 +761,7 @@ impl Radio {
             ui,
             c + vec2(gap, 0.),
             i::SKIP_FORWARD,
-            "Следующая станция",
+            tr("Следующая станция"),
             p.fg,
             37.,
         ) {
@@ -757,9 +772,9 @@ impl Radio {
             ui,
             square(c, d),
             if active {
-                "Пауза"
+                tr("Пауза")
             } else {
-                "Слушать"
+                tr("Слушать")
             },
         );
         ui.painter()
@@ -790,7 +805,7 @@ impl Radio {
             } else {
                 i::VOLUME_2
             },
-            "Звук · M",
+            tr("Звук · M"),
             p.dim,
             31.,
         ) {

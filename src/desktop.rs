@@ -133,6 +133,7 @@ struct Tray {
     icon: TrayIcon,
     status: MenuItem,
     toggle: MenuItem,
+    commands: [(MenuItem, &'static str); 5],
 }
 
 impl Tray {
@@ -143,17 +144,30 @@ impl Tray {
             .into_rgba8();
         let icon = Icon::from_rgba(pixels.into_raw(), 32, 32).ok()?;
         let status = MenuItem::new(NAME, false, None);
-        let toggle = MenuItem::with_id("toggle", "Слушать", true, None);
+        let toggle = MenuItem::with_id("toggle", crate::i18n::native("Слушать"), true, None);
+        let commands = [
+            ("prev", "Предыдущая станция"),
+            ("next", "Следующая станция"),
+            ("lucky", "Случайная станция"),
+            ("show", "Открыть Internet Radio"),
+            ("quit", "Выход"),
+        ]
+        .map(|(id, key)| {
+            (
+                MenuItem::with_id(id, crate::i18n::native(key), true, None),
+                key,
+            )
+        });
         let menu = Menu::with_items(&[
             &status,
             &PredefinedMenuItem::separator(),
             &toggle,
-            &MenuItem::with_id("prev", "Предыдущая станция", true, None),
-            &MenuItem::with_id("next", "Следующая станция", true, None),
-            &MenuItem::with_id("lucky", "Случайная станция", true, None),
+            &commands[0].0,
+            &commands[1].0,
+            &commands[2].0,
             &PredefinedMenuItem::separator(),
-            &MenuItem::with_id("show", "Открыть Internet Radio", true, None),
-            &MenuItem::with_id("quit", "Выход", true, None),
+            &commands[3].0,
+            &commands[4].0,
         ])
         .ok()?;
 
@@ -203,6 +217,7 @@ impl Tray {
             icon,
             status,
             toggle,
+            commands,
         })
     }
 
@@ -224,11 +239,14 @@ impl Tray {
             .collect();
         let _ = self.icon.set_tooltip(Some(&tip));
         self.status.set_text(tip.replace('&', "&&"));
-        self.toggle.set_text(if playing {
+        for (item, key) in &self.commands {
+            item.set_text(crate::i18n::native(key));
+        }
+        self.toggle.set_text(crate::i18n::native(if playing {
             "Пауза"
         } else {
             "Слушать"
-        });
+        }));
     }
 }
 
@@ -264,7 +282,7 @@ pub struct Desktop {
     rx: mpsc::Receiver<Command>,
     tray: Option<Tray>,
     media: Option<MediaControls>,
-    last: Option<(String, String, bool)>,
+    last: Option<(String, String, bool, &'static str)>,
 }
 
 impl Desktop {
@@ -325,11 +343,9 @@ impl Desktop {
 
     pub fn metadata(&mut self, station: &str, title: &str, playing: bool) {
         let station = if station.is_empty() { NAME } else { station };
-        if self
-            .last
-            .as_ref()
-            .is_some_and(|(s, t, p)| s == station && t == title && *p == playing)
-        {
+        if self.last.as_ref().is_some_and(|(s, t, p, l)| {
+            s == station && t == title && *p == playing && *l == crate::i18n::current().code
+        }) {
             return;
         }
         if let Some(tray) = &self.tray {
@@ -348,7 +364,12 @@ impl Desktop {
                 MediaPlayback::Paused { progress: None }
             });
         }
-        self.last = Some((station.to_owned(), title.to_owned(), playing));
+        self.last = Some((
+            station.to_owned(),
+            title.to_owned(),
+            playing,
+            crate::i18n::current().code,
+        ));
     }
 }
 

@@ -1,3 +1,4 @@
+use crate::i18n::{msg, tr};
 use crate::{
     app::{Dialog, Page, Radio, TOPICS},
     catalog::{self, Filters},
@@ -55,6 +56,8 @@ fn station_target(ui: &mut Ui, a: Rect, s: &Station) -> Response {
 fn matches_term(s: &Station, q: &str) -> bool {
     s.name.to_lowercase().contains(q)
         || country(s).to_lowercase().contains(q)
+        || crate::i18n::matches_arabic_region(&s.code, q)
+        || genre_key(s).is_some_and(|key| crate::i18n::native(key).to_lowercase().contains(q))
         || s.tags.iter().any(|tag| tag.to_lowercase().contains(q))
 }
 fn country(s: &Station) -> String {
@@ -66,9 +69,13 @@ fn country(s: &Station) -> String {
     }
 }
 fn genre(s: &Station) -> String {
+    genre_key(s).map_or_else(|| country(s), |key| tr(key).to_string())
+}
+
+fn genre_key(s: &Station) -> Option<&'static str> {
     for tag in &s.tags {
         if let Some((_, name, _)) = GENRES.iter().find(|g| g.0.eq_ignore_ascii_case(tag)) {
-            return name.to_string();
+            return Some(*name);
         }
         if let Some(v) = match tag.as_str() {
             "hits" | "top 40" => Some("Хиты"),
@@ -80,10 +87,10 @@ fn genre(s: &Station) -> String {
             "techno" => Some("Техно"),
             _ => None,
         } {
-            return v.into();
+            return Some(v);
         }
     }
-    country(s)
+    None
 }
 fn info(s: &Station) -> String {
     let mut list = vec![country(s)];
@@ -93,7 +100,8 @@ fn info(s: &Station) -> String {
     }
     let mut codec = s.codec.clone();
     if s.bitrate > 0 {
-        codec.push_str(&format!(" {} кбит/с", s.bitrate))
+        codec.push(' ');
+        codec.push_str(&msg("{} кбит/с", &[&s.bitrate]))
     }
     if s.hls {
         codec.push_str(" HLS")
@@ -148,21 +156,22 @@ impl Radio {
     pub fn page_ui(&mut self, ui: &mut Ui, x: f32, mut y: f32, w: f32) -> f32 {
         let p = self.p;
         let page = self.page.clone();
+        let dynamic_title;
         let name = match &page {
             Page::Home => return self.home(ui, x, y, w),
-            Page::Genres => "Жанры",
-            Page::World => "Страны",
-            Page::Mixes => "Подборки",
-            Page::Favorites => "Избранное",
-            Page::History => "История",
-            Page::Custom => "Мои станции",
-            Page::Settings => "Настройки",
-            Page::Playing => "Сейчас в эфире",
+            Page::Genres => tr("Жанры"),
+            Page::World => tr("Страны"),
+            Page::Mixes => tr("Подборки"),
+            Page::Favorites => tr("Избранное"),
+            Page::History => tr("История"),
+            Page::Custom => tr("Мои станции"),
+            Page::Settings => tr("Настройки"),
+            Page::Playing => tr("Сейчас в эфире"),
             Page::Queue => {
                 if self.player.wave {
-                    "Очередь волны"
+                    tr("Очередь волны")
                 } else {
-                    "Очередь"
+                    tr("Очередь")
                 }
             }
             Page::Folder(id) => self
@@ -170,18 +179,40 @@ impl Radio {
                 .folders
                 .iter()
                 .find(|f| f.id == *id)
-                .map_or("Папка", |f| &f.name),
-            Page::Search(_, title) => title,
+                .map_or(tr("Папка"), |f| &f.name),
+            Page::Search(f, title) if title.is_empty() => {
+                dynamic_title = if !f.countrycode.is_empty() {
+                    catalog::country(&f.countrycode)
+                } else {
+                    let decade = f.tag.trim_end_matches('s');
+                    msg("{}-е", &[&decade])
+                };
+                &dynamic_title
+            }
+            Page::Search(_, title) => tr(title),
         };
         y += 34.;
-        text(ui, pos2(x, y), name, 32., true, p.fg, w - 205.);
+        let reserve = match page {
+            Page::Favorites => 356.,
+            Page::Folder(_) | Page::History | Page::Custom | Page::Queue | Page::Search(..) => 196.,
+            _ => 8.,
+        };
+        text(ui, pos2(x, y), name, 32., true, p.fg, w - reserve);
         let tools = r(x + w - 175., y - 17., 175., 36.);
         y += 45.;
         match page {
             Page::Genres => self.tiles(ui, x, y, w, &GENRES, 5),
             Page::Mixes => {
                 y = self.tiles(ui, x, y, w, &MOODS, 4);
-                text(ui, pos2(x, y + 15.), "Хиты десятилетий", 22., true, p.fg, w);
+                text(
+                    ui,
+                    pos2(x, y + 15.),
+                    tr("Хиты десятилетий"),
+                    22.,
+                    true,
+                    p.fg,
+                    w,
+                );
                 y += 48.;
                 let cw = (w + 12.) / 6.;
                 for (j, decade) in ["60", "70", "80", "90", "2000", "2010"].iter().enumerate() {
@@ -197,7 +228,7 @@ impl Radio {
                             if resp.hovered() { 0.13 } else { 0.36 },
                         ),
                     );
-                    let label = format!("{decade}-е");
+                    let label = msg("{}-е", &[&decade]);
                     center(
                         ui,
                         tile.center(),
@@ -212,19 +243,19 @@ impl Radio {
                                 tag: format!("{decade}s"),
                                 ..Default::default()
                             },
-                            label,
+                            String::new(),
                         ))
                     }
                 }
                 y += 108.;
-                y = self.shelf(ui, x, y, w, "По всему миру", &self.picks.world.clone());
-                y = self.shelf(ui, x, y, w, "Золотые хиты", &self.picks.vintage.clone());
+                y = self.shelf(ui, x, y, w, tr("По всему миру"), &self.picks.world.clone());
+                y = self.shelf(ui, x, y, w, tr("Золотые хиты"), &self.picks.vintage.clone());
                 self.shelf(
                     ui,
                     x,
                     y,
                     w,
-                    "Новые открытия",
+                    tr("Новые открытия"),
                     &self.picks.discoveries.clone(),
                 )
             }
@@ -234,15 +265,21 @@ impl Radio {
             _ => {
                 let mut items = match &page {
                     Page::Search(_, _) => {
-                        if button(ui, tools, i::SLIDERS_HORIZONTAL, "Фильтры", p.card, p.fg)
-                        {
+                        if button(
+                            ui,
+                            tools,
+                            i::SLIDERS_HORIZONTAL,
+                            tr("Фильтры"),
+                            p.card,
+                            p.fg,
+                        ) {
                             self.popup(Dialog::Filters)
                         }
                         if self.loading {
                             text(
                                 ui,
                                 pos2(x, y + 12.),
-                                "Поиск в Radio Browser…",
+                                tr("Поиск в Radio Browser…"),
                                 14.,
                                 false,
                                 p.dim,
@@ -264,7 +301,7 @@ impl Radio {
                                 ui,
                                 r(x + w - 135., y, 135., 32.),
                                 i::REFRESH_CW,
-                                "Повторить",
+                                tr("Повторить"),
                                 p.card,
                                 p.fg,
                             ) {
@@ -282,7 +319,7 @@ impl Radio {
                             ui,
                             tools.right_center() - vec2(102., 0.),
                             i::PLUS,
-                            "Добавить из избранного",
+                            tr("Добавить из избранного"),
                             p.accent,
                             34.,
                         ) {
@@ -293,7 +330,7 @@ impl Radio {
                             ui,
                             tools.right_center() - vec2(60., 0.),
                             i::PENCIL,
-                            "Переименовать",
+                            tr("Переименовать"),
                             p.dim,
                             34.,
                         ) {
@@ -305,7 +342,7 @@ impl Radio {
                             ui,
                             tools.right_center() - vec2(18., 0.),
                             i::TRASH_2,
-                            "Удалить папку",
+                            tr("Удалить папку"),
                             p.dim,
                             34.,
                         ) {
@@ -321,14 +358,14 @@ impl Radio {
                     }
                     Page::History => {
                         if !self.lib.history.is_empty()
-                            && button(ui, tools, i::TRASH_2, "Очистить", p.card, p.fg)
+                            && button(ui, tools, i::TRASH_2, tr("Очистить"), p.card, p.fg)
                         {
                             self.popup(Dialog::ClearHistory)
                         }
                         self.lib.history.iter().map(|e| e.station.clone()).collect()
                     }
                     Page::Custom => {
-                        if button(ui, tools, i::PLUS, "Добавить станцию", p.accent, p.ink)
+                        if button(ui, tools, i::PLUS, tr("Добавить станцию"), p.accent, p.ink)
                         {
                             self.add_station()
                         }
@@ -339,7 +376,7 @@ impl Radio {
                             ui,
                             r(x + w - 343., tools.top(), 127., 36.),
                             i::UPLOAD,
-                            "Импорт",
+                            tr("Импорт"),
                             p.card,
                             p.fg,
                         ) {
@@ -368,7 +405,7 @@ impl Radio {
                         self.lib.favorites.clone()
                     }
                     Page::Queue => {
-                        if button(ui, tools, i::SHUFFLE, "Перемешать", p.card, p.fg) {
+                        if button(ui, tools, i::SHUFFLE, tr("Перемешать"), p.card, p.fg) {
                             use rand::seq::SliceRandom;
                             self.player.queue.shuffle(&mut rand::thread_rng());
                         }
@@ -384,7 +421,7 @@ impl Radio {
                     ui.put(
                         r(x, y, w.min(450.), 38.),
                         TextEdit::singleline(&mut self.list_query)
-                            .hint_text("Поиск в списке")
+                            .hint_text(tr("Поиск в списке"))
                             .desired_width(w.min(450.)),
                     );
                     y += 52.;
@@ -395,14 +432,14 @@ impl Radio {
                 }
                 if items.is_empty() && !self.loading {
                     let msg = if !self.list_query.is_empty() {
-                        "В этом списке совпадений нет"
+                        tr("В этом списке совпадений нет")
                     } else {
                         match page {
-                            Page::History => "Здесь появятся станции, которые вы слушали",
-                            Page::Favorites => "Нажмите на сердце рядом с любимой станцией",
-                            Page::Folder(_) => "Добавьте станцию в папку через меню «…»",
-                            Page::Custom => "Добавьте прямую ссылку на радиопоток",
-                            _ => "Станций не найдено. Попробуйте изменить фильтры.",
+                            Page::History => tr("Здесь появятся станции, которые вы слушали"),
+                            Page::Favorites => tr("Нажмите на сердце рядом с любимой станцией"),
+                            Page::Folder(_) => tr("Добавьте станцию в папку через меню «…»"),
+                            Page::Custom => tr("Добавьте прямую ссылку на радиопоток"),
+                            _ => tr("Станций не найдено. Попробуйте изменить фильтры."),
                         }
                     };
                     let at = pos2(x + w / 2., y + 92.);
@@ -416,7 +453,7 @@ impl Radio {
                         ui,
                         r(x + w / 2. - 96., y + 12., 192., 40.),
                         i::PLUS,
-                        "Показать ещё",
+                        tr("Показать ещё"),
                         p.card,
                         p.fg,
                     ) {
@@ -446,7 +483,7 @@ impl Radio {
             text(
                 ui,
                 pos2(left, y + height * 0.29),
-                "Моя волна",
+                tr("Моя волна"),
                 fluid_font(w, 642.0..=950.0, 48.0..=61.0),
                 true,
                 WHITE,
@@ -454,9 +491,9 @@ impl Radio {
             );
             let active = self.player.wave && self.player.active();
             let subtitle = if active {
-                format!("Сейчас играет  ·  {}", self.player.current.name)
+                msg("Сейчас играет  ·  {}", &[&self.player.current.name])
             } else {
-                "Персональная подборка станций".into()
+                tr("Персональная подборка станций").into()
             };
             text(
                 ui,
@@ -473,9 +510,9 @@ impl Radio {
                 r(left, top, 137., 44.),
                 if active { i::PAUSE } else { i::PLAY },
                 if active {
-                    "Пауза"
+                    tr("Пауза")
                 } else {
-                    "Слушать"
+                    tr("Слушать")
                 },
                 WHITE,
                 hex(0x151422),
@@ -486,7 +523,7 @@ impl Radio {
                 ui,
                 r(left + 149., top, 143., 44.),
                 i::SLIDERS_HORIZONTAL,
-                "Настроить",
+                tr("Настроить"),
                 Color32::from_rgba_premultiplied(35, 32, 63, 208),
                 WHITE,
             ) {
@@ -496,7 +533,7 @@ impl Radio {
                 ui,
                 r(x + w - 170., y + height - 57., 146., 36.),
                 i::PALETTE,
-                "Оформление",
+                tr("Оформление"),
                 Color32::from_black_alpha(123),
                 WHITE,
             ) {
@@ -504,8 +541,8 @@ impl Radio {
             }
         }
         y += height + 26.;
-        y = self.shelf(ui, x, y, w, "Для вас", &self.picks.personal.clone());
-        y = self.section(ui, x, y, w, "Жанры", Page::Genres);
+        y = self.shelf(ui, x, y, w, tr("Для вас"), &self.picks.personal.clone());
+        y = self.section(ui, x, y, w, tr("Жанры"), Page::Genres);
         y = self.tiles(ui, x, y, w, &GENRES[..6], 6);
         if !self.lib.history.is_empty() {
             let mut recent = vec![];
@@ -517,14 +554,14 @@ impl Radio {
                     break;
                 }
             }
-            y = self.section(ui, x, y, w, "Недавно слушали", Page::History);
+            y = self.section(ui, x, y, w, tr("Недавно слушали"), Page::History);
             y = self.rows(ui, x, y, w, &recent, 2) + 25.;
         }
         let (period, img) = match self.hour {
-            5..=10 => ("Бодрое утро", "ether"),
-            11..=16 => ("Для работы", "wave"),
-            17..=21 => ("Вечерний драйв", "city"),
-            _ => ("Тихая ночь", "north"),
+            5..=10 => (tr("Бодрое утро"), "ether"),
+            11..=16 => (tr("Для работы"), "wave"),
+            17..=21 => (tr("Вечерний драйв"), "city"),
+            _ => (tr("Тихая ночь"), "north"),
         };
         let block = r(x, y, (w * 0.3).max(204.), 207.);
         let moment = self.picks.moment.clone();
@@ -544,7 +581,7 @@ impl Radio {
                 ui,
                 r(x + 20., y + 142., 125., 39.),
                 i::PLAY,
-                "Слушать",
+                tr("Слушать"),
                 WHITE,
                 hex(0x151321),
             ) {
@@ -561,20 +598,20 @@ impl Radio {
             cols,
         );
         y += 235.;
-        y = self.section(ui, x, y, w, "Популярные станции", popular());
+        y = self.section(ui, x, y, w, tr("Популярные станции"), popular());
         let hits = [2, 5, 3, 4, 8, 9, 10, 1, 6, 7].map(|i| self.all[i].clone());
         y = self.rows(ui, x, y, w, &hits, 2) + 26.;
-        y = self.section(ui, x, y, w, "Под настроение", Page::Mixes);
+        y = self.section(ui, x, y, w, tr("Под настроение"), Page::Mixes);
         y = self.tiles(ui, x, y, w, &MOODS[..4], 4);
-        y = self.shelf(ui, x, y, w, "Вокруг света", &self.picks.world.clone());
+        y = self.shelf(ui, x, y, w, tr("Вокруг света"), &self.picks.world.clone());
         y = self.feature(ui, x, y, w);
-        y = self.shelf(ui, x, y, w, "Золотые хиты", &self.picks.vintage.clone());
+        y = self.shelf(ui, x, y, w, tr("Золотые хиты"), &self.picks.vintage.clone());
         y = self.shelf(
             ui,
             x,
             y,
             w,
-            "Новые открытия",
+            tr("Новые открытия"),
             &self.picks.discoveries.clone(),
         );
         for (index, (tag, title)) in TOPICS.iter().enumerate().take(self.topics.len()) {
@@ -587,7 +624,7 @@ impl Radio {
                 x,
                 y,
                 w,
-                title,
+                tr(title),
                 Page::Search(
                     Filters {
                         tag: tag.to_string(),
@@ -605,7 +642,7 @@ impl Radio {
             text(
                 ui,
                 pos2(x, y + 16.),
-                "Ищем новые станции…",
+                tr("Ищем новые станции…"),
                 14.,
                 false,
                 p.dim,
@@ -615,7 +652,7 @@ impl Radio {
             ui,
             r(x + w / 2. - 109., y, 218., 40.),
             i::EARTH,
-            "Все радиостанции",
+            tr("Все радиостанции"),
             p.tint,
             p.accent,
         ) {
@@ -641,7 +678,7 @@ impl Radio {
             text(
                 ui,
                 pos2(x + 28., y + 35.),
-                "Выбор дня",
+                tr("Выбор дня"),
                 14.,
                 true,
                 WHITE,
@@ -655,9 +692,9 @@ impl Radio {
                 r(x, y + 142., 134., 41.),
                 if active { i::PAUSE } else { i::PLAY },
                 if active {
-                    "Пауза"
+                    tr("Пауза")
                 } else {
-                    "Слушать"
+                    tr("Слушать")
                 },
                 WHITE,
                 hex(0x151423),
@@ -680,13 +717,13 @@ impl Radio {
                 ui,
                 end - vec2(39., 0.),
                 i::CHEVRON_LEFT,
-                "Предыдущая",
+                tr("Предыдущая"),
                 WHITE,
                 36.,
             ) {
                 self.slide = (j + 3) % 4
             }
-            if ib(ui, end, i::CHEVRON_RIGHT, "Следующая", WHITE, 36.) {
+            if ib(ui, end, i::CHEVRON_RIGHT, tr("Следующая"), WHITE, 36.) {
                 self.slide = (j + 1) % 4
             }
         }
@@ -694,18 +731,25 @@ impl Radio {
     }
     fn section(&mut self, ui: &mut Ui, x: f32, y: f32, w: f32, name: &str, page: Page) -> f32 {
         let p = self.p;
-        text(ui, pos2(x, y + 16.), name, 22., true, p.fg, w - 95.);
-        if target(ui, r(x + w - 70., y, 70., 32.), "Открыть все").clicked() {
+        let all = tr("Все");
+        let label_width = ui
+            .painter()
+            .layout_no_wrap(all.into(), font(13.5, true), p.accent)
+            .size()
+            .x;
+        let right = (label_width + 36.).max(70.);
+        text(ui, pos2(x, y + 16.), name, 22., true, p.fg, w - right - 16.);
+        if target(ui, r(x + w - right, y, right, 32.), tr("Открыть все")).clicked() {
             self.go(page)
         }
         text(
             ui,
-            pos2(x + w - 46., y + 16.),
-            "Все",
+            pos2(x + w - label_width - 25., y + 16.),
+            all,
             13.5,
             true,
             p.accent,
-            35.,
+            label_width + 2.,
         );
         icon(
             ui,
@@ -731,19 +775,20 @@ impl Radio {
         }
         text(ui, pos2(x, y + 16.), title, 22., true, p.fg, w - 220.);
         let end = pos2(x + w, y + 16.);
-        if title == "Для вас" {
+        if title == tr("Для вас") {
             let at = end - vec2(171., 0.);
             icon(ui, at, i::REFRESH_CW, 15., p.accent);
             text(
                 ui,
                 at + vec2(15., 0.),
-                "Обновить",
+                tr("Обновить"),
                 13.5,
                 true,
                 p.accent,
                 80.,
             );
-            if target(ui, r(at.x - 12., y, 105., 33.), "Новая подборка").clicked() {
+            if target(ui, r(at.x - 12., y, 105., 33.), tr("Новая подборка")).clicked()
+            {
                 self.refresh(true);
                 self.boost = 1.
             }
@@ -756,7 +801,11 @@ impl Radio {
                 ui,
                 at,
                 name,
-                if j == 0 { "Назад" } else { "Дальше" },
+                if j == 0 {
+                    tr("Назад")
+                } else {
+                    tr("Дальше")
+                },
                 p.dim,
                 30.,
             ) {
@@ -872,7 +921,7 @@ impl Radio {
             text(
                 ui,
                 a.left_bottom() + vec2(pad, -23.),
-                title,
+                tr(title),
                 fluid_font(cw, 98.0..=154.0, 12.5..=18.0),
                 true,
                 WHITE,
@@ -977,7 +1026,7 @@ impl Radio {
                     ui,
                     a.right_center() - vec2(tool / 2., 0.),
                     i::ELLIPSIS,
-                    "Ещё",
+                    tr("Ещё"),
                     p.dim,
                     tool,
                 )
@@ -999,7 +1048,7 @@ impl Radio {
         ui.put(
             r(x, y, w.min(450.), 38.),
             TextEdit::singleline(&mut self.country_query)
-                .hint_text("Найти страну")
+                .hint_text(tr("Найти страну"))
                 .desired_width(w.min(450.)),
         );
         y += 56.;
@@ -1012,7 +1061,10 @@ impl Radio {
         let mut j = 0;
         for (code, count) in self.countries.clone() {
             let name = catalog::country(&code);
-            if !name.to_lowercase().contains(&q) && !code.to_lowercase().contains(&q) {
+            if !name.to_lowercase().contains(&q)
+                && !code.to_lowercase().contains(&q)
+                && !crate::i18n::matches_arabic_region(&code, &q)
+            {
                 continue;
             }
             let a = r(
@@ -1048,7 +1100,7 @@ impl Radio {
             text(
                 ui,
                 a.left_center() + vec2(label, 12.),
-                &format!("Станций   {count}"),
+                &msg("Станций   {}", &[&count]),
                 12.,
                 false,
                 p.dim,
@@ -1060,7 +1112,7 @@ impl Radio {
                         countrycode: code,
                         ..Default::default()
                     },
-                    name,
+                    String::new(),
                 ))
             }
         }
@@ -1101,7 +1153,7 @@ impl Radio {
             ui,
             pos2(x + 44., y + 42.),
             i::CHEVRON_LEFT,
-            "Свернуть плеер",
+            tr("Свернуть плеер"),
             WHITE,
             38.,
         ) {
@@ -1137,14 +1189,14 @@ impl Radio {
             w * 0.77,
         );
         let c = pos2(x + w - 52., y + 46.);
-        if ib(ui, c, i::ELLIPSIS, "Действия", WHITE, 38.) {
+        if ib(ui, c, i::ELLIPSIS, tr("Действия"), WHITE, 38.) {
             self.station_menu(&s)
         }
         if ib(
             ui,
             c - vec2(42., 0.),
             i::COPY,
-            "Скопировать название трека",
+            tr("Скопировать название трека"),
             WHITE,
             36.,
         ) {
@@ -1153,7 +1205,7 @@ impl Radio {
             } else {
                 self.player.title.clone()
             });
-            self.say("Скопировано")
+            self.say(tr("Скопировано"))
         }
         let levels = self.player.audio.spectrum();
         let step = w * 0.86 / 64.;

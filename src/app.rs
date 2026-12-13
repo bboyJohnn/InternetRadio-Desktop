@@ -1,3 +1,4 @@
+use crate::i18n::tr;
 use crate::{
     art::Art,
     catalog::{self, Filters},
@@ -80,6 +81,7 @@ pub struct Radio {
     pub ahead: Vec<Page>,
     pub reset_scroll: bool,
     pub dialog: Option<Dialog>,
+    pub focus_folder: bool,
     pub before: crate::model::Settings,
     pub draft: Station,
     pub folder_id: String,
@@ -126,12 +128,13 @@ impl Radio {
         let mut a = Self::init(&cc.egui_ctx, lib, true);
         a.notice = msg;
         if !a.notice.is_empty() {
-            a.say("Ошибка чтения медиатеки. Подробности в настройках.")
+            a.say(tr("Ошибка чтения медиатеки. Подробности в настройках."))
         }
         a.desktop = Some(Desktop::new(cc));
         a
     }
     pub fn init(ctx: &Context, lib: Library, online: bool) -> Self {
+        crate::i18n::select(&lib.settings.language);
         fonts(ctx);
         let all: Vec<Station> = serde_json::from_slice(include_bytes!("../assets/stations.json"))
             .expect("bundled stations");
@@ -162,6 +165,7 @@ impl Radio {
             ahead: vec![],
             reset_scroll: false,
             dialog: None,
+            focus_folder: false,
             before: Default::default(),
             draft: Station::default(),
             folder_id: String::new(),
@@ -244,7 +248,7 @@ impl Radio {
             items = generate("")
         }
         if items.is_empty() {
-            self.say("Нет совпадений. Попробуйте другой жанр.");
+            self.say(tr("Нет совпадений. Попробуйте другой жанр."));
             return;
         }
         self.player.start(&items, 0, true);
@@ -309,10 +313,10 @@ impl Radio {
             for f in &mut self.lib.folders {
                 f.ids.retain(|id| *id != s.id);
             }
-            self.say("Удалено из избранного");
+            self.say(tr("Удалено из избранного"));
         } else {
             self.lib.favorites.insert(0, s.clone());
-            self.say("Добавлено в избранное");
+            self.say(tr("Добавлено в избранное"));
         }
         self.changed()
     }
@@ -326,6 +330,7 @@ impl Radio {
         }
         self.before = self.lib.settings.clone();
         self.search_at = None;
+        self.focus_folder = d == Dialog::Folder;
         self.dialog = Some(d);
         self.form_error.clear()
     }
@@ -428,7 +433,9 @@ impl Radio {
     fn spawn(&self, task: impl FnOnce() -> Reply + Send + 'static) {
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
+        let language = crate::i18n::current().code;
         std::thread::spawn(move || {
+            crate::i18n::select(language);
             let _ = tx.send(task());
             ctx.request_repaint();
         });
@@ -516,7 +523,7 @@ impl Radio {
                         self.countries = rows
                     } else {
                         self.load_world = true;
-                        self.say("Показаны страны из встроенного каталога")
+                        self.say(tr("Показаны страны из встроенного каталога"))
                     }
                 }
                 _ => {}
@@ -593,9 +600,30 @@ impl Radio {
         self.p = Palette::from(&self.lib.settings, ctx.theme() == Theme::Dark);
         let p = self.p;
         ctx.style_mut(|s| {
+            s.spacing.scroll.floating_width = 4.;
+            s.spacing.scroll.dormant_handle_opacity = 0.45;
             s.visuals.window_fill = p.side;
             s.visuals.panel_fill = p.side;
-            s.visuals.override_text_color = Some(p.fg);
+            s.visuals.override_text_color = None;
+            let widgets = &mut s.visuals.widgets;
+            for look in [
+                &mut widgets.noninteractive,
+                &mut widgets.inactive,
+                &mut widgets.hovered,
+                &mut widgets.active,
+                &mut widgets.open,
+            ] {
+                look.fg_stroke.color = p.fg;
+                look.corner_radius = 9.into();
+            }
+            widgets.inactive.bg_stroke = Stroke::new(1_f32, mix(p.line, p.dim, 0.38));
+            widgets.hovered.bg_stroke = Stroke::new(1_f32, p.accent);
+            widgets.hovered.bg_fill = p.tint;
+            widgets.active.bg_stroke = Stroke::new(1_f32, p.accent);
+            widgets.open.bg_fill = p.tint;
+            widgets.open.weak_bg_fill = p.tint;
+            widgets.open.bg_stroke = Stroke::new(1_f32, p.accent);
+            s.visuals.selection.stroke = Stroke::new(1.5_f32, p.accent);
             s.visuals.selection.bg_fill = p.tint;
             s.visuals.widgets.active.bg_fill = p.accent;
             s.visuals.widgets.inactive.bg_fill = p.card;
@@ -618,6 +646,7 @@ impl Radio {
         ctx.request_repaint_after(Duration::from_millis(repaint_ms));
     }
     pub fn frame(&mut self, ctx: &Context) {
+        crate::i18n::select(&self.lib.settings.language);
         self.update_state(ctx);
         self.shortcuts(ctx);
         CentralPanel::default()

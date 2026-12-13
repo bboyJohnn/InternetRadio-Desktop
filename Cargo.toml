@@ -1,6 +1,6 @@
 [package]
 name = "internet-radio"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 rust-version = "1.89"
 description = "Internet radio player for Windows with a station directory, personal mixes and local playlists"
@@ -32,7 +32,7 @@ open = "5"
 tray-icon = "0.20"
 souvlaki = "0.8"
 raw-window-handle = "0.6"
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading", "Win32_Security"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Globalization", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading", "Win32_Security"] }
 
 [profile.dev]
 debug = 0

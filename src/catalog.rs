@@ -50,11 +50,13 @@ fn request_with(
             return Ok((index, rows));
         }
     }
-    Err(UNAVAILABLE.to_owned())
+    Err(crate::i18n::tr(UNAVAILABLE).to_owned())
 }
 
 fn request(endpoint: &str, query: &str) -> Result<Vec<Value>, String> {
-    let client = CLIENT.as_ref().map_err(|_| UNAVAILABLE.to_owned())?;
+    let client = CLIENT
+        .as_ref()
+        .map_err(|_| crate::i18n::tr(UNAVAILABLE).to_owned())?;
     let (index, rows) = request_with(PREFERRED.load(Ordering::Relaxed), |base| {
         let response = client
             .get(format!("{base}{endpoint}?{query}"))
@@ -271,6 +273,9 @@ pub fn countries() -> Result<Vec<(String, u32)>, String> {
 // Russian region names from Intl.DisplayNames('ru'), also available offline.
 pub fn country(iso_code: &str) -> String {
     let code = code(iso_code);
+    if !code.is_empty() && crate::i18n::current().code != "ru" {
+        return crate::i18n::region(&code);
+    }
     match code.as_str() {
         "AC" => "о-в Вознесения",
         "AD" => "Андорра",

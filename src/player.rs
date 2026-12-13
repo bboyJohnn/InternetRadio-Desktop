@@ -1,3 +1,4 @@
+use crate::i18n::tr;
 use crate::{
     audio::{Audio, Event},
     model::{Entry, Library, Station},
@@ -73,20 +74,20 @@ impl Player {
     }
     pub fn status(&self) -> &str {
         match self.phase {
-            Phase::Idle => "Готово к эфиру",
-            Phase::Connecting => "Подключение…",
-            Phase::Paused => "Пауза",
+            Phase::Idle => tr("Готово к эфиру"),
+            Phase::Connecting => tr("Подключение…"),
+            Phase::Paused => tr("Пауза"),
             Phase::Retry => {
                 if self.advance {
-                    "Ищем другую станцию…"
+                    tr("Ищем другую станцию…")
                 } else {
-                    "Восстанавливаем соединение…"
+                    tr("Восстанавливаем соединение…")
                 }
             }
-            Phase::Failed => "Нет сигнала · Нажмите для повтора",
+            Phase::Failed => tr("Нет сигнала · Нажмите для повтора"),
             Phase::Live => {
                 if self.title.is_empty() {
-                    "В прямом эфире"
+                    tr("В прямом эфире")
                 } else {
                     &self.title
                 }
@@ -235,7 +236,7 @@ impl Player {
         }
         let elapsed = now.saturating_duration_since(self.since).as_secs();
         if self.phase == Phase::Connecting && elapsed > 24 {
-            self.event(Event::Error("Станция не отвечает".into()), lib, now);
+            self.event(Event::Error(tr("Станция не отвечает").into()), lib, now);
         } else if self.phase == Phase::Live {
             if elapsed > 15 {
                 self.skips = 0;

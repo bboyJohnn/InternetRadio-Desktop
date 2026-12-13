@@ -1,6 +1,6 @@
 # Build output, old versions and local exports
 /target/
-/release/
+/[Rr]elease/
 /legacy-electron/
 /GitHub/
 node_modules/
@@ -37,3 +37,5 @@ Desktop.ini
 !/docs/style.png
 !/docs/eq.png
 !/docs/mini.png
+!/docs/settings.png
+!/docs/station.png

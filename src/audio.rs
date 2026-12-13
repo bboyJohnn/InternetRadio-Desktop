@@ -3,6 +3,7 @@
 mod dsp;
 mod network;
 
+use crate::i18n::{msg, tr};
 use std::io::{self, Read, Seek, SeekFrom};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::{mpsc, Arc, Mutex};
@@ -83,17 +84,21 @@ impl Audio {
         let controls = self.controls.clone();
         let url = url.to_owned();
         let failed = sender.clone();
+        let language = crate::i18n::current().code;
         let started = thread::Builder::new()
             .name("radio-decoder".into())
             .spawn(move || {
+                crate::i18n::select(language);
                 let result = run(&url, controls, &session, &sender);
                 if !session.cancelled.load(Relaxed) {
-                    let reason = result.err().unwrap_or_else(|| "Эфир завершён".to_owned());
+                    let reason = result
+                        .err()
+                        .unwrap_or_else(|| tr("Эфир завершён").to_owned());
                     let _ = sender.send(Event::Error(reason));
                 }
             });
         if let Err(e) = started {
-            let _ = failed.send(Event::Error(format!("Не удалось запустить плеер: {e}")));
+            let _ = failed.send(Event::Error(msg("Не удалось запустить плеер: {}", &[&e])));
         }
     }
 
@@ -108,7 +113,9 @@ impl Audio {
         let event = match events.try_recv() {
             Ok(value) => value,
             Err(mpsc::TryRecvError::Empty) => return None,
-            Err(mpsc::TryRecvError::Disconnected) => Event::Error("Декодер остановился".to_owned()),
+            Err(mpsc::TryRecvError::Disconnected) => {
+                Event::Error(tr("Декодер остановился").to_owned())
+            }
         };
         if matches!(event, Event::Error(_)) {
             self.stop();
@@ -154,7 +161,7 @@ impl Read for Live {
     fn read(&mut self, dst: &mut [u8]) -> io::Result<usize> {
         self.0
             .get_mut()
-            .map_err(|_| io::Error::other("Поток остановлен"))?
+            .map_err(|_| io::Error::other(tr("Поток остановлен")))?
             .read(dst)
     }
 }
@@ -187,20 +194,22 @@ fn decode(
             &Default::default(),
             &Default::default(),
         )
-        .map_err(|e| format!("Не удалось распознать аудиопоток: {e}"))?
+        .map_err(|e| msg("Не удалось распознать аудиопоток: {}", &[&e]))?
         .format;
-    let track = format.default_track().ok_or("В потоке нет аудиодорожки")?;
+    let track = format
+        .default_track()
+        .ok_or(tr("В потоке нет аудиодорожки"))?;
     let id = track.id;
     let mut decoder = symphonia::default::get_codecs()
         .make(&track.codec_params, &Default::default())
-        .map_err(|e| format!("Неподдерживаемый аудиокодек: {e}"))?;
+        .map_err(|e| msg("Неподдерживаемый аудиокодек: {}", &[&e]))?;
     let mut damaged = 0;
     let mut pcm: Option<SampleBuffer<f32>> = None;
     while !session.cancelled.load(Relaxed) {
         let packet = match format.next_packet() {
             Ok(packet) => packet,
             Err(DecodeError::IoError(e)) if e.kind() == io::ErrorKind::UnexpectedEof => break,
-            Err(e) => return Err(format!("Поток прерван: {e}")),
+            Err(e) => return Err(msg("Поток прерван: {}", &[&e])),
         };
         if packet.track_id() != id {
             continue;
@@ -211,7 +220,7 @@ fn decode(
                 damaged += 1;
                 continue;
             }
-            Err(e) => return Err(format!("Ошибка декодирования: {e}")),
+            Err(e) => return Err(msg("Ошибка декодирования: {}", &[&e])),
         };
         if decoded.frames() == 0 {
             continue;
@@ -220,7 +229,7 @@ fn decode(
         let spec = *decoded.spec();
         let channels = spec.channels.count();
         if !(1..=8).contains(&channels) || !(4000..=384000).contains(&spec.rate) {
-            return Err("Неизвестный формат звука".into());
+            return Err(tr("Неизвестный формат звука").into());
         }
         if pcm
             .as_ref()
@@ -251,7 +260,7 @@ impl Output {
         session: &Arc<Session>,
     ) -> Result<Self, String> {
         let mut device = OutputStreamBuilder::open_default_stream()
-            .map_err(|e| format!("Нет устройства воспроизведения: {e}"))?;
+            .map_err(|e| msg("Нет устройства воспроизведения: {}", &[&e]))?;
         device.log_on_drop(false);
         let sink = Sink::connect_new(device.mixer());
         // Bounded PCM buffer. The sound device never waits on the radio server.
@@ -289,7 +298,7 @@ impl Output {
                         block = data;
                         thread::sleep(Duration::from_millis(4));
                     }
-                    _ => return Err("Устройство воспроизведения не отвечает".into()),
+                    _ => return Err(tr("Устройство воспроизведения не отвечает").into()),
                 }
             }
         }
@@ -319,7 +328,7 @@ fn run(
     let result = decode(source, session, |rate, channels, samples| {
         if let Some(device) = &output {
             if (rate, channels) != (device.rate, device.channels) {
-                return Err("Станция изменила формат эфира".into());
+                return Err(tr("Станция изменила формат эфира").into());
             }
             device.send(session, samples)
         } else {

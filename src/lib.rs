@@ -8,6 +8,7 @@ mod desktop;
 mod dialogs;
 mod feed;
 mod glyphs;
+mod i18n;
 mod icons;
 #[cfg(test)]
 mod interaction;

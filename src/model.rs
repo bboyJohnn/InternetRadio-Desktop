@@ -1,3 +1,4 @@
+use crate::i18n::{msg, tr};
 use directories::BaseDirs;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -48,6 +49,7 @@ pub struct Folder {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
+    pub language: String,
     pub volume: u8,
     pub theme: String,
     pub accent: String,
@@ -68,6 +70,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            language: "ru".into(),
             volume: 65,
             theme: "dark".into(),
             accent: "#b29aff".into(),
@@ -185,6 +188,7 @@ impl Station {
 
 impl Settings {
     fn normalize(&mut self) {
+        self.language = crate::i18n::language(&self.language).code.to_owned();
         self.volume = self.volume.min(100);
         self.wave_hue = self.wave_hue.min(360);
         self.wave_saturation = self.wave_saturation.clamp(50, 160);
@@ -219,9 +223,12 @@ pub(crate) fn read_limited(path: &Path, max: usize) -> Result<Vec<u8>, String> {
     let mut bytes = Vec::new();
     File::open(path)
         .and_then(|file| file.take(max as u64 + 1).read_to_end(&mut bytes))
-        .map_err(|e| format!("Не удалось прочитать {}. {e}", path.display()))?;
+        .map_err(|e| msg("Не удалось прочитать {}. {}", &[&path.display(), &e]))?;
     if bytes.len() > max {
-        return Err(format!("Размер файла превышает {} МБ.", max / 1024 / 1024));
+        return Err(msg(
+            "Размер файла превышает {} МБ.",
+            &[&(max / 1024 / 1024)],
+        ));
     }
     Ok(bytes)
 }
@@ -233,12 +240,12 @@ pub(crate) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), String> {
         .write(true)
         .create_new(true)
         .open(&tmp)
-        .map_err(|e| format!("Не удалось создать временный файл. {e}"))?;
+        .map_err(|e| msg("Не удалось создать временный файл. {}", &[&e]))?;
     let result = file.write_all(bytes).and_then(|()| file.sync_all());
     drop(file);
     if let Err(e) = result.and_then(|()| fs::rename(&tmp, path)) {
         let _ = fs::remove_file(tmp);
-        return Err(format!("Не удалось сохранить {}. {e}", path.display()));
+        return Err(msg("Не удалось сохранить {}. {}", &[&path.display(), &e]));
     }
     Ok(())
 }
@@ -248,7 +255,7 @@ fn app_data() -> Result<PathBuf, String> {
         .map(PathBuf::from)
         .filter(|dir| dir.is_absolute())
         .or_else(|| BaseDirs::new().map(|dirs| dirs.config_dir().to_path_buf()))
-        .ok_or_else(|| "Не удалось определить папку профиля.".to_owned())
+        .ok_or_else(|| tr("Не удалось определить папку профиля.").to_owned())
 }
 
 enum Profile {
@@ -263,13 +270,13 @@ impl Profile {
     ) -> Result<Self, String> {
         let dir = exe
             .parent()
-            .ok_or("Не удалось определить папку программы.")?;
+            .ok_or(tr("Не удалось определить папку программы."))?;
         let marker = dir.join("portable.flag");
         match fs::symlink_metadata(&marker) {
             Ok(info) if info.is_file() => Ok(Self::Portable(dir.join("Data"))),
-            Ok(_) => Err(format!("Ожидался файл {}.", marker.display())),
+            Ok(_) => Err(msg("Ожидался файл {}.", &[&marker.display()])),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => standard().map(Self::Standard),
-            Err(e) => Err(format!("Не удалось проверить {}. {e}", marker.display())),
+            Err(e) => Err(msg("Не удалось проверить {}. {}", &[&marker.display(), &e])),
         }
     }
 
@@ -288,7 +295,7 @@ fn profile() -> Result<&'static Profile, String> {
     PROFILE
         .get_or_init(|| {
             let exe = std::env::current_exe()
-                .map_err(|e| format!("Не удалось определить путь программы. {e}"))?;
+                .map_err(|e| msg("Не удалось определить путь программы. {}", &[&e]))?;
             Profile::detect(&exe, app_data)
         })
         .as_ref()
@@ -308,7 +315,7 @@ impl Library {
         let native = profile.directory().join("library.json");
         let exists = |path: &Path| {
             path.try_exists()
-                .map_err(|e| format!("Ошибка доступа к профилю {}. {e}", path.display()))
+                .map_err(|e| msg("Ошибка доступа к профилю {}. {}", &[&path.display(), &e]))
         };
         let old;
         let path = if exists(&native)? {
@@ -332,13 +339,16 @@ impl Library {
             if path == &native {
                 let backup = path.with_file_name(format!("library-{}.broken.json", Uuid::new_v4()));
                 if atomic_write(&backup, &bytes).is_ok() {
-                    return format!(
-                        "Не удалось прочитать медиатеку. Сохранена копия {}. {e}",
-                        backup.display()
+                    return msg(
+                        "Не удалось прочитать медиатеку. Сохранена копия {}. {}",
+                        &[&backup.display(), &e],
                     );
                 }
             }
-            format!("Не удалось прочитать медиатеку {}. {e}", path.display())
+            msg(
+                "Не удалось прочитать медиатеку {}. {}",
+                &[&path.display(), &e],
+            )
         })?;
         lib.settings.normalize();
         let valid = |s: &mut Station| !s.id.is_empty() && s.sanitize();
@@ -370,16 +380,14 @@ impl Library {
         let dir = profile.directory();
         let bytes = serde_json::to_vec(self).map_err(|e| e.to_string())?;
         if bytes.len() > PROFILE_LIMIT {
-            return Err("Медиатека превышает 32 МБ.".into());
+            return Err(tr("Медиатека превышает 32 МБ.").into());
         }
         fs::create_dir_all(&dir)
-            .map_err(|e| format!("Не удалось создать папку {}. {e}", dir.display()))
+            .map_err(|e| msg("Не удалось создать папку {}. {}", &[&dir.display(), &e]))
             .and_then(|()| atomic_write(&dir.join("library.json"), &bytes))
             .map_err(|e| match profile {
                 Profile::Standard(_) => e,
-                Profile::Portable(_) => format!(
-                    "Не удалось записать переносимый профиль. Распакуйте приложение в папку с правом записи и проверьте свободное место. {e}"
-                ),
+                Profile::Portable(_) => msg("Не удалось записать переносимый профиль. Распакуйте приложение в папку с правом записи и проверьте свободное место. {}", &[&e]),
             })
     }
 
@@ -453,6 +461,15 @@ impl Library {
 mod tests {
     use super::*;
 
+    #[test]
+    fn legacy_settings_and_unsupported_languages_fall_back_to_russian() {
+        let mut settings: Settings = serde_json::from_str(r#"{"volume":33}"#).unwrap();
+        assert_eq!(settings.language, "ru");
+        settings.language = "invalid".into();
+        settings.normalize();
+        assert_eq!(settings.language, "ru");
+        assert_eq!(settings.volume, 33);
+    }
     #[test]
     fn addresses_allow_web_streams_only() {
         assert_eq!(
@@ -547,6 +564,7 @@ mod tests {
         let path = dir.join("Internet Radio Rust").join("library.json");
         assert!(path.exists());
         library.settings.volume = 17;
+        library.settings.language = "en".into();
         library.save_to(&profile).unwrap();
         assert_eq!(Library::load_from(&profile).unwrap(), library);
         assert_eq!(fs::read_to_string(&old).unwrap(), data);
@@ -576,6 +594,7 @@ mod tests {
         assert_eq!(library, Library::default());
         assert!(folder.join("Data/library.json").is_file());
         library.settings.volume = 87;
+        library.settings.language = "de".into();
         library.favorites.push(Station {
             id: "portable".into(),
             name: "Джаз".into(),

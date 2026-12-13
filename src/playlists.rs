@@ -1,3 +1,4 @@
+use crate::i18n::{msg, tr};
 use crate::model::{atomic_write, clean, read_limited, web_url, Folder, Library, Station};
 use encoding_rs::WINDOWS_1251;
 use serde::Serialize;
@@ -49,7 +50,7 @@ pub fn export(path: &Path, lib: &Library, json: bool) -> Result<(), String> {
         to_m3u(&list)?
     };
     if text.len() > MAX_BYTES {
-        return Err("Размер плейлиста превышает 5 МБ.".into());
+        return Err(tr("Размер плейлиста превышает 5 МБ.").into());
     }
     atomic_write(path, text.as_bytes())
 }
@@ -94,7 +95,7 @@ fn normalize(raw: Playlist) -> Result<Playlist, String> {
             id.clone()
         } else {
             if list.favorites.len() >= MAX_STATIONS {
-                return Err("В списке больше 5000 станций.".into());
+                return Err(tr("В списке больше 5000 станций.").into());
             }
             let id = unique_id(&original, &item.url, &mut used);
             item.id = id.clone();
@@ -108,7 +109,7 @@ fn normalize(raw: Playlist) -> Result<Playlist, String> {
         }
     }
     if !empty && list.favorites.is_empty() {
-        return Err("Не найдены ссылки на потоки HTTP или HTTPS.".into());
+        return Err(tr("Не найдены ссылки на потоки HTTP или HTTPS.").into());
     }
     used.clear();
     let mut links = 0;
@@ -118,11 +119,11 @@ fn normalize(raw: Playlist) -> Result<Playlist, String> {
             continue;
         }
         if list.folders.len() >= MAX_FOLDERS {
-            return Err("В списке больше 500 папок.".into());
+            return Err(tr("В списке больше 500 папок.").into());
         }
         links += folder.ids.len();
         if links > MAX_LINKS {
-            return Err("В папках больше 20 000 записей.".into());
+            return Err(tr("В папках больше 20 000 записей.").into());
         }
         let mut seen = HashSet::new();
         let ids = folder
@@ -140,13 +141,13 @@ fn normalize(raw: Playlist) -> Result<Playlist, String> {
 
 fn parse_json(text: &str) -> Result<Playlist, String> {
     let data: Value =
-        serde_json::from_str(text).map_err(|e| format!("Некорректный файл JSON. {e}"))?;
+        serde_json::from_str(text).map_err(|e| msg("Некорректный файл JSON. {}", &[&e]))?;
     let favorites = data
         .as_array()
         .or_else(|| data["favorites"].as_array())
-        .ok_or("В файле нет списка избранных станций.")?;
+        .ok_or(tr("В файле нет списка избранных станций."))?;
     if favorites.len() > MAX_LINES {
-        return Err("Слишком много записей в плейлисте.".into());
+        return Err(tr("Слишком много записей в плейлисте.").into());
     }
     // One invalid station need not prevent importing the rest of the library.
     let mut list = Playlist::default();
@@ -156,7 +157,7 @@ fn parse_json(text: &str) -> Result<Playlist, String> {
         }
     }
     if !favorites.is_empty() && list.favorites.is_empty() {
-        return Err("Не удалось прочитать станции из JSON.".into());
+        return Err(tr("Не удалось прочитать станции из JSON.").into());
     }
     if let Some(folders) = data["folders"].as_array() {
         for folder in folders {
@@ -252,7 +253,7 @@ fn parse_m3u(lines: &[&str]) -> Result<Playlist, String> {
                 "#EXTINF" => info = extinf(value),
                 "#EXTGRP" => info.group = value.trim().into(),
                 key if key.starts_with("#EXT-X-") => {
-                    return Err("Для HLS добавьте адрес самого потока по ссылке.".into())
+                    return Err(tr("Для HLS добавьте адрес самого потока по ссылке.").into())
                 }
                 _ => {}
             }
@@ -299,7 +300,7 @@ fn parse(text: &str) -> Result<Playlist, String> {
         .take(MAX_LINES + 1)
         .collect();
     if lines.len() > MAX_LINES {
-        return Err("Слишком много строк в плейлисте.".into());
+        return Err(tr("Слишком много строк в плейлисте.").into());
     }
     let is_pls = lines.iter().any(|s| {
         s.eq_ignore_ascii_case("[playlist]") || matches!(pls_field(s), Some((_, true, _)))
@@ -310,7 +311,7 @@ fn parse(text: &str) -> Result<Playlist, String> {
         parse_m3u(&lines)?
     };
     if list.favorites.is_empty() {
-        return Err("В плейлисте нет станций.".into());
+        return Err(tr("В плейлисте нет станций.").into());
     }
     normalize(list)
 }
@@ -342,7 +343,7 @@ fn to_m3u(list: &Playlist) -> Result<String, String> {
             }
             write!(&mut output, ",{}\r\n{}\r\n", station.name, station.url).unwrap();
             if output.len() > MAX_BYTES {
-                return Err("Размер M3U превышает 5 МБ. Попробуйте JSON.".into());
+                return Err(tr("Размер M3U превышает 5 МБ. Попробуйте JSON.").into());
             }
         }
     }
