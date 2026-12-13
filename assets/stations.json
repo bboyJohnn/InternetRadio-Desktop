@@ -1,0 +1,2887 @@
+[
+  {
+    "id": "869aed72-cf94-4fb5-868e-a54321c51081",
+    "name": "Radio Paradise Main Mix",
+    "url": "https://stream.radioparadise.com/mp3-320",
+    "logo": "https://radioparadise.com/apple-touch-icon.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "eclectic",
+      "indie",
+      "alternative",
+      "rock"
+    ],
+    "bitrate": 320,
+    "codec": "MP3",
+    "homepage": "https://radioparadise.com/",
+    "votes": 81,
+    "clicks": 13,
+    "hls": false,
+    "localLogo": "assets/logos/869aed72-cf94-4fb5-868e-a54321c51081.png"
+  },
+  {
+    "id": "960cf833-0601-11e8-ae97-52543be04c81",
+    "name": "SomaFM Groove Salad",
+    "url": "https://ice4.somafm.com/groovesalad-128-mp3",
+    "logo": "https://somafm.com/img3/groovesalad-400.jpg",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "ambient",
+      "chillout",
+      "downtempo",
+      "electronic"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://somafm.com/groovesalad/",
+    "votes": 48015,
+    "clicks": 1077,
+    "hls": false,
+    "localLogo": "assets/logos/960cf833-0601-11e8-ae97-52543be04c81.jpg"
+  },
+  {
+    "id": "b651c095-a1bf-419d-b0bd-c7c3cddd896f",
+    "name": "Европа Плюс",
+    "url": "https://europaplus.hostingradio.ru:8014/europaplus320.mp3",
+    "logo": "https://liveam.tv/img/2494.jpg",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "dance",
+      "hits"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://europaplus.ru/",
+    "votes": 1401,
+    "clicks": 76,
+    "hls": false,
+    "localLogo": "assets/logos/b651c095-a1bf-419d-b0bd-c7c3cddd896f.jpg"
+  },
+  {
+    "id": "996ea893-621d-11e9-a622-52543be04c81",
+    "name": "Наше Радио",
+    "url": "https://nashe.streamr.ru/nashe-128.mp3",
+    "logo": "https://www.nashe.ru/favicons/apple-touch-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "rock",
+      "russian rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.nashe.ru/",
+    "votes": 27589,
+    "clicks": 178,
+    "hls": false,
+    "localLogo": "assets/logos/996ea893-621d-11e9-a622-52543be04c81.png"
+  },
+  {
+    "id": "008647d2-bb5b-4c4e-a552-dcf803313cc8",
+    "name": "Радио Джаз",
+    "url": "https://nashe1.hostingradio.ru/jazz-256",
+    "logo": "https://radiojazzfm.ru/favicons/apple-touch-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "jazz",
+      "blues",
+      "soul"
+    ],
+    "bitrate": 256,
+    "codec": "MP3",
+    "homepage": "https://radiojazzfm.ru/",
+    "votes": 167,
+    "clicks": 18,
+    "hls": false,
+    "localLogo": "assets/logos/008647d2-bb5b-4c4e-a552-dcf803313cc8.png"
+  },
+  {
+    "id": "ec2adc92-6165-40ad-b605-d2b87863e826",
+    "name": "Radio Record",
+    "url": "https://radiorecord.hostingradio.ru/rr_main96.aacp",
+    "logo": "https://www.radiorecord.ru/icons/apple-touch-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "dance",
+      "electronic",
+      "house"
+    ],
+    "bitrate": 96,
+    "codec": "AAC",
+    "homepage": "https://www.radiorecord.ru/",
+    "votes": 2536,
+    "clicks": 43,
+    "hls": false,
+    "localLogo": "assets/logos/ec2adc92-6165-40ad-b605-d2b87863e826.png"
+  },
+  {
+    "id": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
+    "name": "Classic Vinyl HD",
+    "url": "https://icecast.walmradio.com:8443/classic",
+    "logo": "https://icecast.walmradio.com:8443/classic.jpg",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "jazz",
+      "swing",
+      "vintage",
+      "oldies"
+    ],
+    "bitrate": 320,
+    "codec": "MP3",
+    "homepage": "https://walmradio.com/classic",
+    "votes": 316092,
+    "clicks": 6005,
+    "hls": false,
+    "localLogo": "assets/logos/d1a54d2e-623e-4970-ab11-35f7b56c5ec3.jpg"
+  },
+  {
+    "id": "962cc6df-0601-11e8-ae97-52543be04c81",
+    "name": "Dance Wave!",
+    "url": "https://dancewave.online/dance.mp3",
+    "logo": "https://dancewave.online/dw_logo.png",
+    "country": "",
+    "code": "",
+    "tags": [
+      "dance",
+      "electronic",
+      "house"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://dancewave.online/",
+    "votes": 579510,
+    "clicks": 1592,
+    "hls": false,
+    "localLogo": "assets/logos/962cc6df-0601-11e8-ae97-52543be04c81.png"
+  },
+  {
+    "id": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
+    "url": "https://rusradio.hostingradio.ru/rusradio96.aacp",
+    "logo": "https://rusradio.ru/apple-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "russian pop"
+    ],
+    "bitrate": 96,
+    "codec": "AAC",
+    "homepage": "https://rusradio.ru/",
+    "votes": 31956,
+    "clicks": 536,
+    "hls": false,
+    "localLogo": "assets/logos/033fe547-b71c-4ea0-8274-e6522444629c.png"
+  },
+  {
+    "id": "16ba795e-2c04-49a2-8fdf-5aa06e877b86",
+    "name": "Rock FM",
+    "url": "https://nashe1.hostingradio.ru:80/rock-128.mp3",
+    "logo": "https://www.rockfm.ru/favicons/apple-touch-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "rock",
+      "classic rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.rockfm.ru/",
+    "votes": 34,
+    "clicks": 52,
+    "hls": false,
+    "localLogo": "assets/logos/16ba795e-2c04-49a2-8fdf-5aa06e877b86.png"
+  },
+  {
+    "id": "00755a03-6196-4688-815b-f362ad688cdc",
+    "name": "Relax FM Chillout",
+    "url": "https://pub0201.101.ru/stream/trust/mp3/128/24",
+    "logo": "https://relax-fm.ru/design/images/img_for_design/icons/new/touch-icon-iphone-retina.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "chillout",
+      "lounge",
+      "relax"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://relax-fm.ru/",
+    "votes": 164,
+    "clicks": 164,
+    "hls": false,
+    "localLogo": "assets/logos/00755a03-6196-4688-815b-f362ad688cdc.png"
+  },
+  {
+    "id": "961662de-0601-11e8-ae97-52543be04c81",
+    "name": "Ретро FM",
+    "url": "http://retroserver.streamr.ru:8043/retro128",
+    "logo": "https://www.radiobells.com/stations/retrofm.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "retro",
+      "80s",
+      "90s",
+      "disco"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://retrofm.ru/",
+    "votes": 33648,
+    "clicks": 173,
+    "hls": false,
+    "localLogo": "assets/logos/961662de-0601-11e8-ae97-52543be04c81.webp"
+  },
+  {
+    "id": "9614aa8d-0601-11e8-ae97-52543be04c81",
+    "name": "Радио Маяк",
+    "url": "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_192kbps",
+    "logo": "https://www.radiobells.com/stations/mayak.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "news",
+      "talk"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "http://www.radiomayak.ru/",
+    "votes": 43236,
+    "clicks": 228,
+    "hls": false,
+    "localLogo": "assets/logos/9614aa8d-0601-11e8-ae97-52543be04c81.webp"
+  },
+  {
+    "id": "961e5274-0601-11e8-ae97-52543be04c81",
+    "name": "Дорожное Радио",
+    "url": "http://dorognoe.hostingradio.ru:8000/dorognoe",
+    "logo": "https://www.radiobells.com/stations/dorognoe.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "retro"
+    ],
+    "bitrate": 64,
+    "codec": "MP3",
+    "homepage": "https://dorognoe.ru/",
+    "votes": 54570,
+    "clicks": 194,
+    "hls": false,
+    "localLogo": "assets/logos/961e5274-0601-11e8-ae97-52543be04c81.webp"
+  },
+  {
+    "id": "9a1deed5-46f9-11e9-aa55-52543be04c81",
+    "name": "Монте-Карло Gold",
+    "url": "https://mc-mcgold.hostingradio.ru/mcgold96.aacp",
+    "logo": "https://www.radiobells.com/stations/montecarlo.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "oldies",
+      "pop"
+    ],
+    "bitrate": 96,
+    "codec": "AAC+",
+    "homepage": "https://montecarlo.ru/stations",
+    "votes": 1647,
+    "clicks": 137,
+    "hls": false,
+    "localLogo": "assets/logos/9a1deed5-46f9-11e9-aa55-52543be04c81.webp"
+  },
+  {
+    "id": "63688c44-e90b-11e8-a471-52543be04c81",
+    "name": "Радио Ваня",
+    "url": "https://icecast-radiovanya.cdnvideo.ru/radiovanya",
+    "logo": "https://www.radiobells.com/stations/radiovanya.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "dance",
+      "retro"
+    ],
+    "bitrate": 64,
+    "codec": "AAC+",
+    "homepage": "http://www.radiovanya.ru/",
+    "votes": 59369,
+    "clicks": 830,
+    "hls": false,
+    "localLogo": "assets/logos/63688c44-e90b-11e8-a471-52543be04c81.webp"
+  },
+  {
+    "id": "3a386176-7b44-46eb-9461-75fc96121c99",
+    "name": "Комсомольская правда",
+    "url": "https://kpradio.hostingradio.ru:8000/64",
+    "logo": "https://radiokp.ru/modules/custom/dna_kpradio/modules/kp_favicon/img/favicon-194x194.png?v=1.1",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "news",
+      "talk"
+    ],
+    "bitrate": 64,
+    "codec": "MP3",
+    "homepage": "https://radiokp.ru/",
+    "votes": 10447,
+    "clicks": 205,
+    "hls": false,
+    "localLogo": "assets/logos/3a386176-7b44-46eb-9461-75fc96121c99.png"
+  },
+  {
+    "id": "22f9f10e-39af-494f-8d6d-2e8c4be718ef",
+    "name": "Record Супердискотека 90-х",
+    "url": "https://radiorecord.hostingradio.ru/sd9096.aacp",
+    "logo": "https://radiorecord.ru/icons/apple-touch-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "90s",
+      "dance",
+      "pop"
+    ],
+    "bitrate": 96,
+    "codec": "AAC",
+    "homepage": "https://radiorecord.ru/",
+    "votes": 2966,
+    "clicks": 49,
+    "hls": false,
+    "localLogo": "assets/logos/22f9f10e-39af-494f-8d6d-2e8c4be718ef.png"
+  },
+  {
+    "id": "29a68b7f-f573-4b19-b3ba-cdbb0979e348",
+    "name": "Вести FM",
+    "url": "https://icecast-vgtrk.cdnvideo.ru/vestifm_aac_32kbps",
+    "logo": "https://www.radiobells.com/stations/vestifm.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "news",
+      "talk"
+    ],
+    "bitrate": 32,
+    "codec": "AAC+",
+    "homepage": "https://radiovesti.ru/",
+    "votes": 12280,
+    "clicks": 236,
+    "hls": false,
+    "localLogo": "assets/logos/29a68b7f-f573-4b19-b3ba-cdbb0979e348.webp"
+  },
+  {
+    "id": "251e6b0c-2536-4a15-a948-2f6bbf5fb14b",
+    "name": "Record Lo-Fi",
+    "url": "https://radiorecord.hostingradio.ru/lofi96.aacp",
+    "logo": "https://www.radiobells.com/stations/recordlofi.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "lofi",
+      "chillout",
+      "relax"
+    ],
+    "bitrate": 96,
+    "codec": "AAC",
+    "homepage": "https://www.radiorecord.ru/station/lofi",
+    "votes": 267,
+    "clicks": 36,
+    "hls": false,
+    "localLogo": "assets/logos/251e6b0c-2536-4a15-a948-2f6bbf5fb14b.webp"
+  },
+  {
+    "id": "87008f72-3741-11ea-8dd7-52543be04c81",
+    "name": "DFM",
+    "url": "https://dfm.hostingradio.ru/dfm96.aacp",
+    "logo": "https://dfm.ru/apple-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "dance",
+      "electronic",
+      "house"
+    ],
+    "bitrate": 96,
+    "codec": "AAC",
+    "homepage": "https://dfm.ru/",
+    "votes": 2726,
+    "clicks": 76,
+    "hls": false,
+    "localLogo": "assets/logos/87008f72-3741-11ea-8dd7-52543be04c81.png"
+  },
+  {
+    "id": "e4a7e1e4-263c-11e9-a80b-52543be04c81",
+    "name": "Радио 7 на семи холмах",
+    "url": "http://radio7server.streamr.ru:8040/radio7256.mp3",
+    "logo": "https://www.radiobells.com/stations/radio7.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "hits"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://radio7.ru/",
+    "votes": 23680,
+    "clicks": 108,
+    "hls": false,
+    "localLogo": "assets/logos/e4a7e1e4-263c-11e9-a80b-52543be04c81.webp"
+  },
+  {
+    "id": "aa156046-76a3-43e7-b4e8-46761d7b4ce0",
+    "name": "Record Russian Hits",
+    "url": "https://radiorecord.hostingradio.ru/russianhits96.aacp",
+    "logo": "https://www.radiorecord.ru/icons/apple-touch-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "dance"
+    ],
+    "bitrate": 96,
+    "codec": "AAC",
+    "homepage": "https://www.radiorecord.ru/",
+    "votes": 362,
+    "clicks": 99,
+    "hls": false,
+    "localLogo": "assets/logos/ec2adc92-6165-40ad-b605-d2b87863e826.png"
+  },
+  {
+    "id": "165eab56-4a14-11e9-a4d7-52543be04c81",
+    "name": "DFM Дискач 90-х",
+    "url": "https://dfm-disc90.hostingradio.ru/disc9096.aacp",
+    "logo": "https://dfm.ru/apple-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "90s",
+      "dance",
+      "disco"
+    ],
+    "bitrate": 96,
+    "codec": "AAC+",
+    "homepage": "https://dfm.ru/",
+    "votes": 56591,
+    "clicks": 463,
+    "hls": false,
+    "localLogo": "assets/logos/87008f72-3741-11ea-8dd7-52543be04c81.png"
+  },
+  {
+    "id": "d847db37-5f89-48a5-be32-b10e5406f0e6",
+    "name": "Mixadance FM",
+    "url": "https://stream.mixadance.fm/mixadance",
+    "logo": "http://www.mixadance.fm/apple-touch-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "house",
+      "electronic",
+      "dance"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "http://www.mixadance.fm/",
+    "votes": 16314,
+    "clicks": 304,
+    "hls": false,
+    "localLogo": "assets/logos/d847db37-5f89-48a5-be32-b10e5406f0e6.png"
+  },
+  {
+    "id": "518d02e0-9301-4358-bf25-4ed57372fd2d",
+    "name": "Instrumental Jazz",
+    "url": "https://jfm1.hostingradio.ru:14536/ijstream.mp3",
+    "logo": "https://radiojazzfm.ru/favicons/apple-touch-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "instrumental",
+      "jazz"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://radiojazzfm.ru/",
+    "votes": 6558,
+    "clicks": 311,
+    "hls": false,
+    "localLogo": "assets/logos/008647d2-bb5b-4c4e-a552-dcf803313cc8.png"
+  },
+  {
+    "id": "2f02a25d-9b5d-4c3e-abb7-c43be64ca8d7",
+    "name": "DEEP IN SPACE",
+    "url": "https://stream.drugradio.ru:8020/stream128",
+    "logo": "https://www.radiobells.com/stations/deepinspace.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "ambient",
+      "chillout",
+      "space music"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://deepinspace.ru/",
+    "votes": 305,
+    "clicks": 164,
+    "hls": false,
+    "localLogo": "assets/logos/2f02a25d-9b5d-4c3e-abb7-c43be64ca8d7.webp"
+  },
+  {
+    "id": "96266006-0601-11e8-ae97-52543be04c81",
+    "name": "Радио Книга",
+    "url": "http://bookradio.hostingradio.ru:8069/fm",
+    "logo": "https://www.radiobells.com/stations/radiokniga.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "audiobooks",
+      "literature",
+      "talk",
+      "аудиокниги",
+      "литература"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://radiokniga.com/",
+    "votes": 21508,
+    "clicks": 133,
+    "hls": false,
+    "localLogo": "assets/logos/96266006-0601-11e8-ae97-52543be04c81.webp"
+  },
+  {
+    "id": "1ac9f2d6-389c-46cf-876e-cb3f450bca86",
+    "name": "Спокойное радио",
+    "url": "https://listen9.myradio24.com/6262",
+    "logo": "https://i.1.creatium.io/5f/9c/2c/4e16165627237138cbc3273f76782d56f9/196x196/favicon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "easy listening",
+      "relax",
+      "chillout"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "http://spokoinoeradio.ru/",
+    "votes": 307,
+    "clicks": 101,
+    "hls": false
+  },
+  {
+    "id": "442f0ac5-f8aa-4f3d-a180-3878572ba5cc",
+    "name": "Русское Радио: Русский Рок",
+    "url": "https://rmg.hostingradio.ru:80/russkijrok96.aacp",
+    "logo": "https://rusradio.ru/apple-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "rock",
+      "russian rock"
+    ],
+    "bitrate": 96,
+    "codec": "AAC+",
+    "homepage": "https://rusradio.ru/",
+    "votes": 5384,
+    "clicks": 88,
+    "hls": false,
+    "localLogo": "assets/logos/033fe547-b71c-4ea0-8274-e6522444629c.png"
+  },
+  {
+    "id": "4c6b99d6-4a4f-452d-af3a-3a8bb4b0a155",
+    "name": "ХИТ FM",
+    "url": "https://hitfm.hostingradio.ru/hitfm128.mp3",
+    "logo": "https://hitfm.ru/apple-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "hits"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "",
+    "votes": 1281,
+    "clicks": 118,
+    "hls": false,
+    "localLogo": "assets/logos/4c6b99d6-4a4f-452d-af3a-3a8bb4b0a155.png"
+  },
+  {
+    "id": "780b212d-189c-45e2-828d-76cc6164ef5f",
+    "name": "Юмор FM",
+    "url": "http://pub0101.101.ru:8000/stream/air/aac/64/102",
+    "logo": "https://www.veseloeradio.ru/design/images/assets/img/icons/touch-icon-ipad.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "comedy",
+      "talk",
+      "pop"
+    ],
+    "bitrate": 64,
+    "codec": "AAC",
+    "homepage": "https://www.veseloeradio.ru/",
+    "votes": 9197,
+    "clicks": 58,
+    "hls": false,
+    "localLogo": "assets/logos/780b212d-189c-45e2-828d-76cc6164ef5f.png"
+  },
+  {
+    "id": "c6ab651b-a2ff-47d8-a6f9-1cc886d23498",
+    "name": "Радио Дача",
+    "url": "http://listen13.vdfm.ru:8000/dacha",
+    "logo": "https://www.radiobells.com/stations/radiodacha.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "retro"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.radiodacha.ru/player.htm?region=1093",
+    "votes": 569,
+    "clicks": 60,
+    "hls": false,
+    "localLogo": "assets/logos/c6ab651b-a2ff-47d8-a6f9-1cc886d23498.webp"
+  },
+  {
+    "id": "964da270-0601-11e8-ae97-52543be04c81",
+    "name": "Радио Русские Песни",
+    "url": "http://listen.rusongs.ru/ru-mp3-128",
+    "logo": "",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "russian pop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://rusongs.ru/",
+    "votes": 56031,
+    "clicks": 237,
+    "hls": false
+  },
+  {
+    "id": "2aa3047f-3ecb-46a0-a03a-70ff235a56b8",
+    "name": "Ретро FM 80-е",
+    "url": "https://retro80.hostingradio.ru:8025/retro80-128.mp3",
+    "logo": "https://www.radiogrom.com/paint_new/logo_big/radio-retro-fm-80e.jpg",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "80s",
+      "pop",
+      "retro"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://retrofm.ru/",
+    "votes": 177,
+    "clicks": 74,
+    "hls": false,
+    "localLogo": "assets/logos/2aa3047f-3ecb-46a0-a03a-70ff235a56b8.jpg"
+  },
+  {
+    "id": "5beda89a-3dea-4ee5-88c3-0420ca402bd1",
+    "name": "Ретро FM 90-е",
+    "url": "http://retro90.hostingradio.ru:8025/retro90-128.mp3",
+    "logo": "https://top-radio.ru/assets/image/radio/180/logo_rfm_90.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "90s",
+      "pop",
+      "retro"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://retrofm.ru/",
+    "votes": 236,
+    "clicks": 40,
+    "hls": false,
+    "localLogo": "assets/logos/5beda89a-3dea-4ee5-88c3-0420ca402bd1.jpg"
+  },
+  {
+    "id": "9e3606c9-9cff-4626-92dd-e463f2c69968",
+    "name": "Ретро FM 70-е",
+    "url": "http://retro70.hostingradio.ru:8025/retro70-128.mp3",
+    "logo": "https://www.radiobells.com/stations/retrofm.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "70s",
+      "pop",
+      "retro"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://retrofm.ru/",
+    "votes": 62,
+    "clicks": 37,
+    "hls": false,
+    "localLogo": "assets/logos/961662de-0601-11e8-ae97-52543be04c81.webp"
+  },
+  {
+    "id": "191bc3a9-845b-4e9f-aca9-e3c7344b6a87",
+    "name": "Deep One",
+    "url": "https://stream.deep1.ru/deep1mp3",
+    "logo": "https://www.radiobells.com/stations/deepone.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "deep house",
+      "electronic"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://deep1.ru/",
+    "votes": 1354,
+    "clicks": 43,
+    "hls": false,
+    "localLogo": "assets/logos/191bc3a9-845b-4e9f-aca9-e3c7344b6a87.webp"
+  },
+  {
+    "id": "b9f1682b-2d8a-414f-93b0-ef6e58e78ae3",
+    "name": "Relax FM Smooth Jazz",
+    "url": "https://pub0201.101.ru/stream/trust/mp3/128/31",
+    "logo": "https://top-radio.ru/assets/image/radio/180/relax-fm-smooth-jazz.jpg",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "jazz",
+      "smooth jazz"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://relax-fm.ru/",
+    "votes": 289,
+    "clicks": 92,
+    "hls": false,
+    "localLogo": "assets/logos/b9f1682b-2d8a-414f-93b0-ef6e58e78ae3.jpg"
+  },
+  {
+    "id": "9850c239-fce3-4c0d-aa7e-b58592dd0d13",
+    "name": "Club Hits 2000s",
+    "url": "https://radio.retrolan.party:8000/radio.mp3",
+    "logo": "",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "dance",
+      "2000s",
+      "house",
+      "edm"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "https://www.lan.fm/",
+    "votes": 15,
+    "clicks": 134,
+    "hls": false
+  },
+  {
+    "id": "bd9f56b0-1bb3-4f93-b681-a93ba7035f66",
+    "name": "Радио МИР",
+    "url": "https://icecast-mirtv.cdnvideo.ru/radio_mir_256",
+    "logo": "https://www.radiobells.com/stations/radiomir.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "news",
+      "talk"
+    ],
+    "bitrate": 342,
+    "codec": "MP3",
+    "homepage": "https://radiomir.fm/",
+    "votes": 1138,
+    "clicks": 92,
+    "hls": false,
+    "localLogo": "assets/logos/bd9f56b0-1bb3-4f93-b681-a93ba7035f66.webp"
+  },
+  {
+    "id": "960de706-0601-11e8-ae97-52543be04c81",
+    "name": "Радио Шансон",
+    "url": "http://chanson.hostingradio.ru:8041/chanson128.mp3",
+    "logo": "https://www.radiobells.com/stations/radioshanson.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "chanson"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://radioshanson.fm/",
+    "votes": 54820,
+    "clicks": 251,
+    "hls": false,
+    "localLogo": "assets/logos/960de706-0601-11e8-ae97-52543be04c81.webp"
+  },
+  {
+    "id": "e0cdd6a5-8772-408a-894b-d66a2f65a20a",
+    "name": "NRJ Russia",
+    "url": "https://srv02.gpmradio.ru:8443/stream/air/aac/64/99",
+    "logo": "https://www.radiobells.com/stations/nrj.webp",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "pop",
+      "dance",
+      "hits"
+    ],
+    "bitrate": 64,
+    "codec": "AAC",
+    "homepage": "http://energyfm.ru/",
+    "votes": 272,
+    "clicks": 46,
+    "hls": false,
+    "localLogo": "assets/logos/e0cdd6a5-8772-408a-894b-d66a2f65a20a.webp"
+  },
+  {
+    "id": "b6e54fb5-b915-4471-a6ed-d4c2700baebe",
+    "name": "STUDIO 21",
+    "url": "http://icecast-studio21.cdnvideo.ru/S21cl_1r",
+    "logo": "https://studio21.ru/favicon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "hip hop",
+      "rap",
+      "trap"
+    ],
+    "bitrate": 256,
+    "codec": "MP3",
+    "homepage": "https://studio21.ru/",
+    "votes": 179,
+    "clicks": 36,
+    "hls": false,
+    "localLogo": "assets/logos/b6e54fb5-b915-4471-a6ed-d4c2700baebe.png"
+  },
+  {
+    "id": "6d3db8de-e677-46e2-9ffd-6b092524953a",
+    "name": "Новогоднее радио",
+    "url": "https://s3.radiostreams.ru/novogodneeradio",
+    "logo": "",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "christmas",
+      "pop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://novogodneeradio.ru/",
+    "votes": 6,
+    "clicks": 36,
+    "hls": false
+  },
+  {
+    "id": "ea84fe8c-ec1b-41da-a552-842c00cdcc26",
+    "name": "Best Deep FM",
+    "url": "http://myradio24.org/5129_320",
+    "logo": "",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "deep house",
+      "electronic"
+    ],
+    "bitrate": 329,
+    "codec": "AAC",
+    "homepage": "https://bestdeepfm.ru/",
+    "votes": 2888,
+    "clicks": 85,
+    "hls": false
+  },
+  {
+    "id": "4461c574-4215-43b8-aeb1-dfcfc0965b2f",
+    "name": "Record Ambient",
+    "url": "https://radiorecord.hostingradio.ru/ambient96.aacp",
+    "logo": "https://cdn-profiles.tunein.com/s309967/images/logod.jpg?t=1",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "ambient",
+      "electronic"
+    ],
+    "bitrate": 96,
+    "codec": "AAC",
+    "homepage": "https://radiorecord.ru/",
+    "votes": 1137,
+    "clicks": 46,
+    "hls": false,
+    "localLogo": "assets/logos/4461c574-4215-43b8-aeb1-dfcfc0965b2f.jpg"
+  },
+  {
+    "id": "18a7a98c-1eec-40fa-a854-8299caf92e08",
+    "name": "Record Hardstyle",
+    "url": "https://radiorecord.hostingradio.ru/teo96.aacp",
+    "logo": "https://www.radiorecord.ru/icons/apple-touch-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "hardstyle",
+      "electronic"
+    ],
+    "bitrate": 96,
+    "codec": "AAC",
+    "homepage": "https://www.radiorecord.ru/station/teo",
+    "votes": 2915,
+    "clicks": 52,
+    "hls": false,
+    "localLogo": "assets/logos/ec2adc92-6165-40ad-b605-d2b87863e826.png"
+  },
+  {
+    "id": "3bb39345-6311-4744-8a6f-91912b91cec4",
+    "name": "Record Synthwave",
+    "url": "https://radiorecord.hostingradio.ru/synth96.aacp",
+    "logo": "http://www.radiorecord.ru/icons/apple-touch-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "synthwave",
+      "electronic",
+      "dance"
+    ],
+    "bitrate": 96,
+    "codec": "AAC",
+    "homepage": "http://www.radiorecord.ru/",
+    "votes": 562,
+    "clicks": 33,
+    "hls": false,
+    "localLogo": "assets/logos/3bb39345-6311-4744-8a6f-91912b91cec4.png"
+  },
+  {
+    "id": "51b7f8ff-bbe9-4c74-8f53-0cda9f16eaec",
+    "name": "DFM Vocal Trance",
+    "url": "https://dfm-trance.hostingradio.ru/trance96.aacp",
+    "logo": "https://dfm.ru/apple-icon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "trance",
+      "dance"
+    ],
+    "bitrate": 96,
+    "codec": "AAC+",
+    "homepage": "https://dfm.ru/",
+    "votes": 1759,
+    "clicks": 78,
+    "hls": false,
+    "localLogo": "assets/logos/87008f72-3741-11ea-8dd7-52543be04c81.png"
+  },
+  {
+    "id": "7aafcdc7-73b9-11e9-af37-52543be04c81",
+    "name": "Искатель",
+    "url": "http://iskatel.hostingradio.ru:8015/iskatel-128.mp3",
+    "logo": "https://upload.wikimedia.org/wikipedia/ru/2/28/Iskatel-logo-colors.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "rock",
+      "talk"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://radioiskatel.ru/",
+    "votes": 2324,
+    "clicks": 35,
+    "hls": false,
+    "localLogo": "assets/logos/7aafcdc7-73b9-11e9-af37-52543be04c81.png"
+  },
+  {
+    "id": "504e3cdf-dc53-11e9-a8ba-52543be04c81",
+    "name": "Hip Hop Radio",
+    "url": "https://tntradio.hostingradio.ru:8027/hhr128.mp3",
+    "logo": "",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "hip hop",
+      "rap"
+    ],
+    "bitrate": 160,
+    "codec": "AAC",
+    "homepage": "http://hiphopradio.ru/",
+    "votes": 4861,
+    "clicks": 43,
+    "hls": false
+  },
+  {
+    "id": "4e9c5932-cf40-4dc8-af48-290f5b33c263",
+    "name": "1000 HITS RADIO",
+    "url": "https://stream.1000hit.ru:8000/stream128",
+    "logo": "https://1000hit.ru/wp-content/uploads/elementor/thumbs/1000logo-qpueqzy2e63fp60e4sr3sfn0ao6habtfhem41brnr4.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "classic rock",
+      "eurodance",
+      "pop",
+      "pop dance",
+      "pop music",
+      "pop rock",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://1000hit.ru/",
+    "votes": 154,
+    "clicks": 89,
+    "hls": false,
+    "localLogo": "assets/logos/4e9c5932-cf40-4dc8-af48-290f5b33c263.png"
+  },
+  {
+    "id": "2b8ed601-f71c-11e9-bbf2-52543be04c81",
+    "name": "Radio Paradise Mellow Mix",
+    "url": "https://stream.radioparadise.com/mellow-192",
+    "logo": "https://radioparadise.com/apple-touch-icon.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "mellow",
+      "alternative",
+      "indie",
+      "chillout"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "https://radioparadise.com/",
+    "votes": 279,
+    "clicks": 16,
+    "hls": false,
+    "localLogo": "assets/logos/869aed72-cf94-4fb5-868e-a54321c51081.png"
+  },
+  {
+    "id": "d03dcd77-f8e6-11e9-bbf2-52543be04c81",
+    "name": "Radio Paradise Rock Mix",
+    "url": "https://stream.radioparadise.com/rock-192",
+    "logo": "https://radioparadise.com/apple-touch-icon.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "rock",
+      "alternative",
+      "indie"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "https://radioparadise.com/",
+    "votes": 269,
+    "clicks": 16,
+    "hls": false,
+    "localLogo": "assets/logos/869aed72-cf94-4fb5-868e-a54321c51081.png"
+  },
+  {
+    "id": "48945998-f89f-11e9-bbf2-52543be04c81",
+    "name": "Radio Paradise Global Mix",
+    "url": "https://stream.radioparadise.com/eclectic-192",
+    "logo": "https://radioparadise.com/apple-touch-icon.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "eclectic",
+      "indie"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "https://radioparadise.com/",
+    "votes": 150,
+    "clicks": 6,
+    "hls": false,
+    "localLogo": "assets/logos/869aed72-cf94-4fb5-868e-a54321c51081.png"
+  },
+  {
+    "id": "b1201e74-2979-44d8-866e-02f74347a8d0",
+    "name": "Radio Armisa",
+    "url": "https://onair.armisa.it/listen/armisa/radio.mp3",
+    "logo": "https://armisa.it/assets/favicon/android-chrome-512x512.png",
+    "country": "Italy",
+    "code": "IT",
+    "tags": [
+      "80s",
+      "90s",
+      "dance",
+      "folk"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://armisa.it/",
+    "votes": 51868,
+    "clicks": 3651,
+    "hls": false
+  },
+  {
+    "id": "d28420a4-eccf-47a2-ace1-088c7e7cb7e0",
+    "name": "101 Smooth Jazz",
+    "url": "http://jking.cdnstream1.com/b22139_128mp3",
+    "logo": "http://101smoothjazz.com/favicon.ico",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "easy listening",
+      "jazz",
+      "smooth jazz"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "http://101smoothjazz.com/",
+    "votes": 93347,
+    "clicks": 3149,
+    "hls": false
+  },
+  {
+    "id": "78012206-1aa1-11e9-a80b-52543be04c81",
+    "name": "MANGORADIO",
+    "url": "https://mangoradio.stream.laut.fm/mangoradio",
+    "logo": "https://mangoradio.de/wp-content/uploads/cropped-Logo-192x192.webp",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "music",
+      "variety"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://mangoradio.de/",
+    "votes": 834053,
+    "clicks": 2513,
+    "hls": false,
+    "localLogo": "assets/logos/78012206-1aa1-11e9-a80b-52543be04c81.webp"
+  },
+  {
+    "id": "bceb7e71-3564-4cf6-aec6-3ba8adbe7e8a",
+    "name": "Reggae Chill Cafe",
+    "url": "https://maggie.torontocast.com:2020/stream/reggaechillcafe",
+    "logo": "",
+    "country": "Canada",
+    "code": "CA",
+    "tags": [
+      "reggae",
+      "chillout"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://radiosuitenetwork.torontocast.stream/reggae-chill-cafe/",
+    "votes": 307,
+    "clicks": 2136,
+    "hls": false
+  },
+  {
+    "id": "240d28b9-7858-48d2-a816-9cf8e1875fe8",
+    "name": "SWR3",
+    "url": "https://liveradio.swr.de/sw282p3/swr3/play.mp3",
+    "logo": "https://swr3.de/assets/swr3/icons/apple-touch-icon.png",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "news",
+      "pop",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://swr3.de/",
+    "votes": 20876,
+    "clicks": 1962,
+    "hls": false,
+    "localLogo": "assets/logos/240d28b9-7858-48d2-a816-9cf8e1875fe8.png"
+  },
+  {
+    "id": "12e68964-5928-4623-b82e-4bf9a4963780",
+    "name": "RMC Info Talk Sport",
+    "url": "https://audio.bfmtv.com/rmcradio_128.mp3",
+    "logo": "https://rmc.bfmtv.com/android-icon-192x192.png",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "news",
+      "sport",
+      "talk"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://rmc.bfmtv.com/",
+    "votes": 7192,
+    "clicks": 1942,
+    "hls": false,
+    "localLogo": "assets/logos/12e68964-5928-4623-b82e-4bf9a4963780.png"
+  },
+  {
+    "id": "51775b57-e11a-40ef-8894-38b07d80bb73",
+    "name": "Europe 1",
+    "url": "https://europe1.lmn.fm/europe1.mp3",
+    "logo": "https://db.radioline.fr/pictures/radio_fa64fea9b6ccd92e058ced3fa41f58f5/logo200.jpg",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "news",
+      "talk"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.europe1.fr/",
+    "votes": 1496,
+    "clicks": 1898,
+    "hls": false,
+    "localLogo": "assets/logos/51775b57-e11a-40ef-8894-38b07d80bb73.jpg"
+  },
+  {
+    "id": "7dd71b85-139b-4362-81b1-4206133a517c",
+    "name": "Hindi Gold Radio",
+    "url": "https://azuracast.vibesounds.in:8010/radio.mp3",
+    "logo": "https://onlineradiohub.com/wp-content/uploads/2023/07/hindi-gold-radio.jpg",
+    "country": "India",
+    "code": "IN",
+    "tags": [
+      "bollywood",
+      "hindi"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "",
+    "votes": 8481,
+    "clicks": 1822,
+    "hls": false,
+    "localLogo": "assets/logos/7dd71b85-139b-4362-81b1-4206133a517c.jpg"
+  },
+  {
+    "id": "c4077677-dc2f-11e9-a8ba-52543be04c81",
+    "name": "Heart 80s",
+    "url": "https://media-ssl.musicradio.com/Heart80sMP3",
+    "logo": "https://www.heart.co.uk/assets_v4r/heart/img/favicon-196x196.png",
+    "country": "The United Kingdom Of Great Britain And Northern Ireland",
+    "code": "GB",
+    "tags": [
+      "80s",
+      "national",
+      "pop",
+      "public radio",
+      "variety"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.heart.co.uk/80s",
+    "votes": 37535,
+    "clicks": 1562,
+    "hls": false,
+    "localLogo": "assets/logos/c4077677-dc2f-11e9-a8ba-52543be04c81.png"
+  },
+  {
+    "id": "e928bf7b-7de2-4447-87ec-369d1be1b9f5",
+    "name": "Bollywood Gaane Purane",
+    "url": "https://stream.zeno.fm/6n6ewddtad0uv",
+    "logo": "https://mytuner.global.ssl.fastly.net/media/tvos_radios/ppqbgfej6skx.jpeg",
+    "country": "India",
+    "code": "IN",
+    "tags": [
+      "bollywood",
+      "hindi"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://gaanepurane.my-free.website/",
+    "votes": 44130,
+    "clicks": 1554,
+    "hls": false,
+    "localLogo": "assets/logos/e928bf7b-7de2-4447-87ec-369d1be1b9f5.jpg"
+  },
+  {
+    "id": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "url": "http://direct.franceinter.fr/live/franceinter-midfi.mp3",
+    "logo": "https://www.radiofrance.fr/dist/favicons/logo-120.png",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "debate",
+      "music",
+      "news"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.radiofrance.fr/franceinter",
+    "votes": 1225,
+    "clicks": 1502,
+    "hls": false
+  },
+  {
+    "id": "64bb1467-2585-4454-a96f-34cfbc864d41",
+    "name": "WALM 2 HD",
+    "url": "https://icecast.walmradio.com:8443/walm2",
+    "logo": "https://icecast.walmradio.com:8443/walm.jpg",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "classical",
+      "choral",
+      "christian"
+    ],
+    "bitrate": 320,
+    "codec": "MP3",
+    "homepage": "https://walmradio.com/walm2",
+    "votes": 107956,
+    "clicks": 1229,
+    "hls": false,
+    "localLogo": "assets/logos/64bb1467-2585-4454-a96f-34cfbc864d41.jpg"
+  },
+  {
+    "id": "3bf95cf7-69fd-4ae6-b30a-d833ab3ae77c",
+    "name": "BIG 92.7 FM",
+    "url": "https://stream.zeno.fm/dbstwo3dvhhtv",
+    "logo": "https://bigfmindia.com/wp-content/themes/big-fm/assets/images/favicon.png",
+    "country": "India",
+    "code": "IN",
+    "tags": [
+      "bollywood",
+      "pop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://bigfmindia.com/",
+    "votes": 1628,
+    "clicks": 1196,
+    "hls": false,
+    "localLogo": "assets/logos/3bf95cf7-69fd-4ae6-b30a-d833ab3ae77c.png"
+  },
+  {
+    "id": "598c4d0e-6b06-43fb-bff4-717c591213a9",
+    "name": "BBC World Service",
+    "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+    "logo": "https://rmp.files.bbci.co.uk/rmp-shared-assets/1.4.0/img/network-logos/national/bbc_world_service_colour.svg",
+    "country": "The United Kingdom Of Great Britain And Northern Ireland",
+    "code": "GB",
+    "tags": [
+      "news",
+      "talk"
+    ],
+    "bitrate": 56,
+    "codec": "MP3",
+    "homepage": "https://www.bbc.co.uk/sounds/play/live:bbc_world_service",
+    "votes": 18182,
+    "clicks": 1192,
+    "hls": false
+  },
+  {
+    "id": "96185693-0601-11e8-ae97-52543be04c81",
+    "name": "Rai Radio 1",
+    "url": "http://icestreaming.rai.it/1.mp3",
+    "logo": "https://www.rai.it/cropgd/560x292/dl/img/2019/01/07/1280x720_1546854278675_conferenza%20radio1.jpg",
+    "country": "Italy",
+    "code": "IT",
+    "tags": [
+      "news",
+      "public radio",
+      "rai"
+    ],
+    "bitrate": 256,
+    "codec": "MP3",
+    "homepage": "http://www.radio1.rai.it/",
+    "votes": 43557,
+    "clicks": 1148,
+    "hls": false,
+    "localLogo": "assets/logos/96185693-0601-11e8-ae97-52543be04c81.jpg"
+  },
+  {
+    "id": "960c37c6-0601-11e8-ae97-52543be04c81",
+    "name": "Cadena 100",
+    "url": "http://cadena100-streamers-mp3.flumotion.com/cope/cadena100.mp3",
+    "logo": "https://www.cadena100.es/estaticos/apple-touch-icon-192x192.png",
+    "country": "Spain",
+    "code": "ES",
+    "tags": [
+      "music"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.cadena100.es/",
+    "votes": 45322,
+    "clicks": 1100,
+    "hls": false,
+    "localLogo": "assets/logos/960c37c6-0601-11e8-ae97-52543be04c81.png"
+  },
+  {
+    "id": "9f756e2d-8e9b-45f5-8fc1-61573e23036b",
+    "name": "FUN Radio",
+    "url": "http://icecast.funradio.fr/fun-1-44-128",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Logo_Fun_Radio_%282021%29.svg/langfr-1280px-Logo_Fun_Radio_%282021%29.svg.png",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "dance",
+      "electro",
+      "latino"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.funradio.fr/",
+    "votes": 2149,
+    "clicks": 1068,
+    "hls": false
+  },
+  {
+    "id": "960ac54b-0601-11e8-ae97-52543be04c81",
+    "name": "Your Classical Relax",
+    "url": "http://relax.stream.publicradio.org/relax.mp3",
+    "logo": "http://www.yourclassical.org/apple-touch-icon.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "classical",
+      "relax"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.yourclassical.org/",
+    "votes": 57448,
+    "clicks": 969,
+    "hls": false,
+    "localLogo": "assets/logos/960ac54b-0601-11e8-ae97-52543be04c81.png"
+  },
+  {
+    "id": "0de82079-04e7-407b-b616-e0726eba5244",
+    "name": "Bayern 3",
+    "url": "https://dispatcher.rndfnk.com/br/br3/live/mp3/mid",
+    "logo": "https://api.ardmediathek.de/image-service/images/urn:ard:image:52fd25fc45de7c6a?w=512",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "pop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.bayern3.de/",
+    "votes": 6034,
+    "clicks": 917,
+    "hls": false,
+    "localLogo": "assets/logos/0de82079-04e7-407b-b616-e0726eba5244.png"
+  },
+  {
+    "id": "97f4ca7a-7571-4aeb-b325-d98166a76153",
+    "name": "Kumar Sanu Radio",
+    "url": "https://stream-164.zeno.fm/shxt7qxapy8uv",
+    "logo": "https://vividhbharati.in/uploads/kumar-sanu-songs.jpg",
+    "country": "India",
+    "code": "IN",
+    "tags": [
+      "hindi bollywood"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "",
+    "votes": 115,
+    "clicks": 867,
+    "hls": false,
+    "localLogo": "assets/logos/97f4ca7a-7571-4aeb-b325-d98166a76153.jpg"
+  },
+  {
+    "id": "26e53a33-36a6-44de-a5e2-aa9083797e35",
+    "name": "RFM",
+    "url": "http://stream.rfm.fr/rfm.mp3",
+    "logo": "http://cdn-rfm.lanmedia.fr/apple-touch-icon-120x120.png",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "pop",
+      "hits"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.rfm.fr/",
+    "votes": 88,
+    "clicks": 844,
+    "hls": false,
+    "localLogo": "assets/logos/26e53a33-36a6-44de-a5e2-aa9083797e35.png"
+  },
+  {
+    "id": "b2cbd1fd-275d-432a-8b20-37dcb3572315",
+    "name": "1LIVE",
+    "url": "https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3",
+    "logo": "https://www1.wdr.de/radio/1live/resources/img/favicon/apple-touch-icon.png",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "pop",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://einslive.de/",
+    "votes": 659,
+    "clicks": 796,
+    "hls": false,
+    "localLogo": "assets/logos/b2cbd1fd-275d-432a-8b20-37dcb3572315.png"
+  },
+  {
+    "id": "2e53ff8e-1d21-4e04-b0e9-f68257c4e7e9",
+    "name": "Only Hits K-Pop",
+    "url": "https://kpop.onlyhit.us/play",
+    "logo": "https://cdn.onlyhitsradio.net/logo/kpop.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "k-pop",
+      "korean",
+      "korean pop",
+      "kpop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://onlyhit.us/en/radio/kpop",
+    "votes": 250,
+    "clicks": 781,
+    "hls": false,
+    "localLogo": "assets/logos/2e53ff8e-1d21-4e04-b0e9-f68257c4e7e9.png"
+  },
+  {
+    "id": "986c5985-41d7-11ea-a95e-52543be04c81",
+    "name": "Radio 24",
+    "url": "http://shoutcast2.radio24.it:8000/;",
+    "logo": "https://www.radio24.ilsole24ore.com/whitelabel/group-2420101401040528/img/apple-touch-icon.png",
+    "country": "Italy",
+    "code": "IT",
+    "tags": [
+      "news",
+      "talk"
+    ],
+    "bitrate": 64,
+    "codec": "MP3",
+    "homepage": "https://www.radio24.ilsole24ore.com/",
+    "votes": 37107,
+    "clicks": 733,
+    "hls": false,
+    "localLogo": "assets/logos/986c5985-41d7-11ea-a95e-52543be04c81.png"
+  },
+  {
+    "id": "60ceaabd-4efd-4f47-b961-0dab6f475731",
+    "name": "EuroDance 90 radio",
+    "url": "https://stream-eurodance90.fr/radio/8000/128.mp3",
+    "logo": "https://eurodance90.fr/favicon.ico",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "eurodance",
+      "90s",
+      "dance"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://eurodance90.fr/",
+    "votes": 45680,
+    "clicks": 730,
+    "hls": false
+  },
+  {
+    "id": "7ba4c184-fc2b-11e9-bbf2-52543be04c81",
+    "name": "NPR 24 Hour",
+    "url": "http://npr-ice.streamguys1.com/live.mp3",
+    "logo": "https://static-assets.npr.org/static/images/favicon/favicon-96x96.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "news",
+      "talk",
+      "public radio"
+    ],
+    "bitrate": 96,
+    "codec": "MP3",
+    "homepage": "https://www.npr.org/2016/04/05/472557877/npr-program-stream",
+    "votes": 31209,
+    "clicks": 711,
+    "hls": false,
+    "localLogo": "assets/logos/7ba4c184-fc2b-11e9-bbf2-52543be04c81.png"
+  },
+  {
+    "id": "6f1c36f4-b02e-48d1-88d8-ffba2798d961",
+    "name": "Skyrock",
+    "url": "http://icecast.skyrock.net/s/natio_mp3_128k",
+    "logo": "https://play-lh.googleusercontent.com/dPiQ01OUKZVfRZUbbb-EVK5g9miS_K-xrxHgmBbynGG-GQ53yt3GzFKr0zUTnb-xswQ=s200-rw",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "rap",
+      "hip hop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://skyrock.fm/",
+    "votes": 87,
+    "clicks": 689,
+    "hls": false,
+    "localLogo": "assets/logos/6f1c36f4-b02e-48d1-88d8-ffba2798d961.webp"
+  },
+  {
+    "id": "af6f51b1-0ca9-11ea-a87e-52543be04c81",
+    "name": "Intense Radio",
+    "url": "https://secure.live-streams.nl/main",
+    "logo": "https://www.intenseradio.net/wp-content/uploads/2023/09/intense-radio-vierkant-4d-2026.jpg",
+    "country": "The Netherlands",
+    "code": "NL",
+    "tags": [
+      "clubhouse",
+      "dance",
+      "electronic",
+      "house",
+      "melodic",
+      "techno",
+      "trance"
+    ],
+    "bitrate": 256,
+    "codec": "MP3",
+    "homepage": "https://www.intenseradio.net/",
+    "votes": 52354,
+    "clicks": 677,
+    "hls": false,
+    "localLogo": "assets/logos/af6f51b1-0ca9-11ea-a87e-52543be04c81.jpg"
+  },
+  {
+    "id": "9614bbb6-0601-11e8-ae97-52543be04c81",
+    "name": "LBC Radio",
+    "url": "http://media-sov.musicradio.com/LBC973MP3Low",
+    "logo": "http://www.lbc.co.uk/assets_v4r/lbc/img/favicon-196x196.png",
+    "country": "The United Kingdom Of Great Britain And Northern Ireland",
+    "code": "GB",
+    "tags": [
+      "news",
+      "talk"
+    ],
+    "bitrate": 48,
+    "codec": "MP3",
+    "homepage": "http://www.lbc.co.uk/",
+    "votes": 53833,
+    "clicks": 625,
+    "hls": false
+  },
+  {
+    "id": "53e1a910-fb05-4d22-9a1c-575ca771e0d8",
+    "name": "60sforever",
+    "url": "https://stream.zeno.fm/btrks671ynhvv",
+    "logo": "https://radiosindia.com/images/60sforever.jpg",
+    "country": "India",
+    "code": "IN",
+    "tags": [
+      "60s",
+      "oldies"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "",
+    "votes": 2230,
+    "clicks": 598,
+    "hls": false,
+    "localLogo": "assets/logos/53e1a910-fb05-4d22-9a1c-575ca771e0d8.jpg"
+  },
+  {
+    "id": "961fa288-0601-11e8-ae97-52543be04c81",
+    "name": "Ambient Sleeping Pill",
+    "url": "http://radio.stereoscenic.com/asp-h",
+    "logo": "",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "ambient",
+      "meditation",
+      "sleep"
+    ],
+    "bitrate": 256,
+    "codec": "MP3",
+    "homepage": "http://ambientsleepingpill.com/",
+    "votes": 55433,
+    "clicks": 586,
+    "hls": false
+  },
+  {
+    "id": "de39fc19-0636-4d05-acbb-2aba2c0d1f7a",
+    "name": "LOS40 Classic",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3",
+    "logo": "https://los40es00.epimg.net/estaticos/recursosgraficos/v1/img/app/los40_192.png",
+    "country": "Spain",
+    "code": "ES",
+    "tags": [
+      "pop",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://play.los40.com/emisora/los40_classic/",
+    "votes": 9128,
+    "clicks": 581,
+    "hls": false,
+    "localLogo": "assets/logos/de39fc19-0636-4d05-acbb-2aba2c0d1f7a.png"
+  },
+  {
+    "id": "52bb00fe-dc31-11e9-a8ba-52543be04c81",
+    "name": "Heart 90s",
+    "url": "https://media-ssl.musicradio.com/Heart90sMP3",
+    "logo": "https://www.heart.co.uk/assets_v4r/heart/img/favicon-196x196.png",
+    "country": "The United Kingdom Of Great Britain And Northern Ireland",
+    "code": "GB",
+    "tags": [
+      "90s",
+      "national",
+      "pop",
+      "public radio",
+      "variety"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.heart.co.uk/90s",
+    "votes": 12697,
+    "clicks": 563,
+    "hls": false,
+    "localLogo": "assets/logos/c4077677-dc2f-11e9-a8ba-52543be04c81.png"
+  },
+  {
+    "id": "fd059cc5-b538-41c1-ae76-b8778a84c3db",
+    "name": "Radio 538",
+    "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3",
+    "logo": "https://www.538.nl/favicon.ico",
+    "country": "The Netherlands",
+    "code": "NL",
+    "tags": [
+      "pop",
+      "top 40"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.538.nl/",
+    "votes": 1976,
+    "clicks": 561,
+    "hls": false
+  },
+  {
+    "id": "0a1e0bb0-dc37-11e9-a8ba-52543be04c81",
+    "name": "Gold",
+    "url": "https://media-ssl.musicradio.com/GoldMP3",
+    "logo": "https://www.mygoldmusic.co.uk/assets_v4r/gold/img/favicon-196x196.png",
+    "country": "The United Kingdom Of Great Britain And Northern Ireland",
+    "code": "GB",
+    "tags": [
+      "classic hits",
+      "national",
+      "oldies",
+      "public radio",
+      "variety"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.mygoldmusic.co.uk/",
+    "votes": 19658,
+    "clicks": 531,
+    "hls": false,
+    "localLogo": "assets/logos/0a1e0bb0-dc37-11e9-a8ba-52543be04c81.png"
+  },
+  {
+    "id": "961756e4-0601-11e8-ae97-52543be04c81",
+    "name": "Radio Kiss Kiss",
+    "url": "http://wma07.fluidstream.net:4610/",
+    "logo": "https://kisskiss.it/wp-content/uploads/2022/07/cropped-favicon-new-kisskiss-180x180.png",
+    "country": "Italy",
+    "code": "IT",
+    "tags": [
+      "adult contemporary",
+      "pop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.kisskiss.it/",
+    "votes": 5713,
+    "clicks": 526,
+    "hls": false,
+    "localLogo": "assets/logos/961756e4-0601-11e8-ae97-52543be04c81.png"
+  },
+  {
+    "id": "f9ed1fa4-63d7-45a4-bdd6-48c5567f0f6b",
+    "name": "Chérie FM",
+    "url": "https://cdnradio.streamakaci.com/cheriefm1.mp3",
+    "logo": "https://media.info/l/o/6/6812.1503485369.png",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "pop",
+      "hits"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "",
+    "votes": 386,
+    "clicks": 524,
+    "hls": false
+  },
+  {
+    "id": "ef07dbb2-1176-4b09-bb87-9e841300c3cf",
+    "name": "Smooth Jazz Lounge",
+    "url": "https://radio4.vip-radios.fm:18060/stream-128kmp3-SmoothJazzLounge",
+    "logo": "https://www.vip-radios.fm/favicon.ico",
+    "country": "Brazil",
+    "code": "BR",
+    "tags": [
+      "jazz",
+      "smooth jazz",
+      "smooth lounge"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.vip-radios.fm/station/smooth-jazz-lounge",
+    "votes": 5284,
+    "clicks": 517,
+    "hls": false
+  },
+  {
+    "id": "aa408a3b-3d07-415d-8af1-a60b64e07043",
+    "name": "Radio Navahang",
+    "url": "https://navairan.com/;stream.nsv",
+    "logo": "https://www.navahang.com/apple-touch-icon.png",
+    "country": "Islamic Republic Of Iran",
+    "code": "IR",
+    "tags": [
+      "middle eastern music",
+      "pop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.navahang.com/",
+    "votes": 52693,
+    "clicks": 517,
+    "hls": false,
+    "localLogo": "assets/logos/aa408a3b-3d07-415d-8af1-a60b64e07043.png"
+  },
+  {
+    "id": "00526b4f-47a3-432d-baca-f914c1273f0b",
+    "name": "Cope Madrid FM",
+    "url": "https://net1-cope-rrcast.flumotion.com/cope/net1-low.mp3",
+    "logo": "https://static.mytuner.mobi/media/tvos_radios/871/cope-madrid.51d780e3.png",
+    "country": "Spain",
+    "code": "ES",
+    "tags": [
+      "news",
+      "talk"
+    ],
+    "bitrate": 64,
+    "codec": "MP3",
+    "homepage": "https://cope.es/",
+    "votes": 1389,
+    "clicks": 498,
+    "hls": false,
+    "localLogo": "assets/logos/00526b4f-47a3-432d-baca-f914c1273f0b.png"
+  },
+  {
+    "id": "960c7c81-0601-11e8-ae97-52543be04c81",
+    "name": "SomaFM Secret Agent",
+    "url": "https://ice5.somafm.com/secretagent-128-mp3",
+    "logo": "https://somafm.com/img3/secretagent-400.jpg",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "ambient",
+      "downtempo",
+      "jazz",
+      "lounge",
+      "samba",
+      "sixties"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://somafm.com/secretagent/",
+    "votes": 36203,
+    "clicks": 493,
+    "hls": false,
+    "localLogo": "assets/logos/960c7c81-0601-11e8-ae97-52543be04c81.jpg"
+  },
+  {
+    "id": "98b22cd2-0ec8-4bb1-a5f6-f168de7548b5",
+    "name": "Retro Rádió",
+    "url": "https://icast.connectmedia.hu/5001/live.mp3",
+    "logo": "https://retroradio.hu/wp-content/themes/retroradio/assets/dist/img/favicon/android-icon-192x192.png",
+    "country": "Hungary",
+    "code": "HU",
+    "tags": [
+      "2000s",
+      "80s",
+      "90s",
+      "pop",
+      "retro",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.retroradio.hu/",
+    "votes": 11202,
+    "clicks": 474,
+    "hls": false,
+    "localLogo": "assets/logos/98b22cd2-0ec8-4bb1-a5f6-f168de7548b5.png"
+  },
+  {
+    "id": "478fd7f4-dc36-11e9-a8ba-52543be04c81",
+    "name": "Smooth Chill",
+    "url": "https://media-ssl.musicradio.com/ChillMP3",
+    "logo": "https://www.smoothradio.com/assets_v4r/smooth/img/favicon-196x196.png",
+    "country": "The United Kingdom Of Great Britain And Northern Ireland",
+    "code": "GB",
+    "tags": [
+      "chillout",
+      "national",
+      "public radio",
+      "smooth",
+      "variety"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.smoothradio.com/chill/",
+    "votes": 14049,
+    "clicks": 449,
+    "hls": false,
+    "localLogo": "assets/logos/478fd7f4-dc36-11e9-a8ba-52543be04c81.png"
+  },
+  {
+    "id": "be1e97e2-064a-4710-9ce9-d792d8beb1ca",
+    "name": "Europe 2",
+    "url": "http://europe2.lmn.fm/europe2.mp3",
+    "logo": "https://www.europe2.fr/wp-content/themes/melty/europeradio/assets/images/favicons/favicon128.png",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "pop",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.europe2.fr/",
+    "votes": 5130,
+    "clicks": 439,
+    "hls": false
+  },
+  {
+    "id": "961787d1-0601-11e8-ae97-52543be04c81",
+    "name": "Frisky",
+    "url": "http://stream2.friskyradio.com/frisky_mp3_hi",
+    "logo": "https://s3.amazonaws.com/media.friskyradio.com/favicon.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "electronic",
+      "frisky",
+      "new york city",
+      "progressive"
+    ],
+    "bitrate": 96,
+    "codec": "MP3",
+    "homepage": "https://www.friskyradio.com/",
+    "votes": 55493,
+    "clicks": 435,
+    "hls": false,
+    "localLogo": "assets/logos/961787d1-0601-11e8-ae97-52543be04c81.png"
+  },
+  {
+    "id": "9608eb3e-0601-11e8-ae97-52543be04c81",
+    "name": "Rai Radio 3",
+    "url": "http://icestreaming.rai.it/3.mp3",
+    "logo": "https://www.raicom.rai.it/wp-content/uploads/2021/12/RADIO3-1024x1024.jpg",
+    "country": "Italy",
+    "code": "IT",
+    "tags": [
+      "classical",
+      "culture",
+      "public radio",
+      "rai"
+    ],
+    "bitrate": 320,
+    "codec": "MP3",
+    "homepage": "http://www.radio3.rai.it/",
+    "votes": 24230,
+    "clicks": 429,
+    "hls": false,
+    "localLogo": "assets/logos/9608eb3e-0601-11e8-ae97-52543be04c81.jpg"
+  },
+  {
+    "id": "96200095-0601-11e8-ae97-52543be04c81",
+    "name": "Capital FM London",
+    "url": "http://media-ice.musicradio.com/CapitalMP3",
+    "logo": "http://assets6.capitalfm.com/2016/11/capital-3d-network-logo-large-canvas-1458228638-herowidev4-0.jpg",
+    "country": "The United Kingdom Of Great Britain And Northern Ireland",
+    "code": "GB",
+    "tags": [
+      "pop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.capitalfm.com/london/",
+    "votes": 41280,
+    "clicks": 427,
+    "hls": false,
+    "localLogo": "assets/logos/96200095-0601-11e8-ae97-52543be04c81.jpg"
+  },
+  {
+    "id": "97b1aec1-dad3-4551-8cc5-07965bbcb93f",
+    "name": "Radio RMF FM",
+    "url": "https://rs101-krk.rmfstream.pl/rmf_fm",
+    "logo": "http://www.rmf.fm/assets/images/favicon/apple-icon-120x120.png?3",
+    "country": "Poland",
+    "code": "PL",
+    "tags": [
+      "pop",
+      "hits"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.rmf.fm/",
+    "votes": 2170,
+    "clicks": 420,
+    "hls": false,
+    "localLogo": "assets/logos/97b1aec1-dad3-4551-8cc5-07965bbcb93f.png"
+  },
+  {
+    "id": "ceb6b3af-3bfb-4135-bace-9fa6fac9e8ac",
+    "name": "Metal Rock Radio",
+    "url": "https://kathy.torontocast.com:2800/;",
+    "logo": "",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "classic rock",
+      "metal",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.metalrock.fm/",
+    "votes": 8375,
+    "clicks": 413,
+    "hls": false
+  },
+  {
+    "id": "777d14b2-f344-11e9-a96c-52543be04c81",
+    "name": "Los 40 Dance",
+    "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_DANCE_SC",
+    "logo": "https://recursosweb.prisaradio.com/fotos/original/010002753887.png",
+    "country": "Spain",
+    "code": "ES",
+    "tags": [
+      "dance",
+      "dance music",
+      "edm",
+      "electro",
+      "electronic",
+      "house"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://los40.com/",
+    "votes": 16249,
+    "clicks": 411,
+    "hls": false,
+    "localLogo": "assets/logos/777d14b2-f344-11e9-a96c-52543be04c81.png"
+  },
+  {
+    "id": "9619ea14-0601-11e8-ae97-52543be04c81",
+    "name": "Radio 105 Network",
+    "url": "http://icecast.unitedradio.it/Radio105.mp3",
+    "logo": "https://upload.wikimedia.org/wikipedia/it/0/01/105.png",
+    "country": "Italy",
+    "code": "IT",
+    "tags": [
+      "hits",
+      "mediaset",
+      "pop",
+      "top 40"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.105.net/",
+    "votes": 35233,
+    "clicks": 403,
+    "hls": false
+  },
+  {
+    "id": "960e4940-0601-11e8-ae97-52543be04c81",
+    "name": "Ibiza Global Radio",
+    "url": "http://ibizaglobalradio.streaming-pro.com:8024/",
+    "logo": "",
+    "country": "Spain",
+    "code": "ES",
+    "tags": [
+      "dance",
+      "electronic",
+      "house"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.ibizaglobalradio.com/",
+    "votes": 38375,
+    "clicks": 396,
+    "hls": false
+  },
+  {
+    "id": "87906f1e-5f82-4b86-9865-69e8eab8a69a",
+    "name": "Oldie Antenne",
+    "url": "https://s1-webradio.oldie-antenne.de/oldie-antenne",
+    "logo": "https://www.oldie-antenne.de/logos/oldie-antenne/apple-touch-icon.png",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "oldies",
+      "60s",
+      "70s",
+      "80s",
+      "90s"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.oldie-antenne.de/",
+    "votes": 3121,
+    "clicks": 385,
+    "hls": false,
+    "localLogo": "assets/logos/87906f1e-5f82-4b86-9865-69e8eab8a69a.png"
+  },
+  {
+    "id": "6623c04a-8c8d-4ef7-aa6a-d14361fbb0be",
+    "name": "Virgin Radio Italy",
+    "url": "https://icy.unitedradio.it/Virgin.mp3",
+    "logo": "https://www.virginradio.it/wp-content/themes/virgin-radio-theme/public/images/VRG-symbol-footer.066739.png",
+    "country": "Italy",
+    "code": "IT",
+    "tags": [
+      "alternative rock",
+      "classic rock",
+      "indie rock",
+      "pop rock",
+      "punk rock",
+      "rock",
+      "soft rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.virginradio.it/web-radio/virgin-radio-on-air/",
+    "votes": 327,
+    "clicks": 383,
+    "hls": false,
+    "localLogo": "assets/logos/6623c04a-8c8d-4ef7-aa6a-d14361fbb0be.png"
+  },
+  {
+    "id": "787eda99-1532-4ee0-b14e-fdb88ec71530",
+    "name": "BR24",
+    "url": "https://dispatcher.rndfnk.com/br/br24/live/mp3/mid",
+    "logo": "https://api.ardmediathek.de/image-service/images/urn:ard:image:c3ab9296f3b282bf?w=512",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "news"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.br.de/radio/br24/index.html",
+    "votes": 2242,
+    "clicks": 378,
+    "hls": false,
+    "localLogo": "assets/logos/787eda99-1532-4ee0-b14e-fdb88ec71530.png"
+  },
+  {
+    "id": "a2fbb33b-e519-4079-8fbd-fa770c3e8a86",
+    "name": "RTL 2",
+    "url": "http://icecast.rtl2.fr/rtl2-1-44-128",
+    "logo": "https://www.rtl2.fr/favicon.ico",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "pop",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.rtl2.fr/",
+    "votes": 106,
+    "clicks": 372,
+    "hls": false
+  },
+  {
+    "id": "fa76f16f-dc31-11e9-a8ba-52543be04c81",
+    "name": "Heart Dance",
+    "url": "https://media-ssl.musicradio.com/HeartDanceMP3",
+    "logo": "https://www.heart.co.uk/assets_v4r/heart/img/favicon-196x196.png",
+    "country": "The United Kingdom Of Great Britain And Northern Ireland",
+    "code": "GB",
+    "tags": [
+      "dance",
+      "national",
+      "pop",
+      "public radio",
+      "variety"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.heart.co.uk/dance",
+    "votes": 13008,
+    "clicks": 364,
+    "hls": false,
+    "localLogo": "assets/logos/c4077677-dc2f-11e9-a8ba-52543be04c81.png"
+  },
+  {
+    "id": "b20de429-e1b3-4624-a1ac-12e2bf0cadb0",
+    "name": "Sky Radio",
+    "url": "https://www.mp3streams.nl/zender/skyradio/stream/8-mp3-128",
+    "logo": "https://www.skyradio.nl/favicon.ico",
+    "country": "The Netherlands",
+    "code": "NL",
+    "tags": [
+      "pop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.skyradio.nl/",
+    "votes": 1230,
+    "clicks": 363,
+    "hls": false
+  },
+  {
+    "id": "84c6f3cc-3c66-415d-aff5-050b5f330adc",
+    "name": "Cadena Dial",
+    "url": "http://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIAL.mp3",
+    "logo": "https://www.cadenadial.com/wp-content/uploads/2024/03/cropped-512x512_favicon_dial-180x180.png",
+    "country": "Spain",
+    "code": "ES",
+    "tags": [
+      "pop",
+      "latin"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.cadenadial.com/",
+    "votes": 13226,
+    "clicks": 361,
+    "hls": false,
+    "localLogo": "assets/logos/84c6f3cc-3c66-415d-aff5-050b5f330adc.png"
+  },
+  {
+    "id": "44ee797f-b7c4-4f94-8853-ce9a9c8731ed",
+    "name": "WDR4",
+    "url": "https://wdr-wdr4-live.icecastssl.wdr.de/wdr/wdr4/live/mp3/128/stream.mp3",
+    "logo": "https://www1.wdr.de/radio/wdr4/wdrvier_logo104~_v-ARDAustauschformat.jpg",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "oldies"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www1.wdr.de/index.html",
+    "votes": 3194,
+    "clicks": 360,
+    "hls": false,
+    "localLogo": "assets/logos/44ee797f-b7c4-4f94-8853-ce9a9c8731ed.jpg"
+  },
+  {
+    "id": "96274cbb-0601-11e8-ae97-52543be04c81",
+    "name": "Big R Radio 80s Metal",
+    "url": "http://bigrradio.cdnstream1.com/5186_128",
+    "logo": "http://www.bigrradio.com/image/favicon/apple-touch-icon.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "metal",
+      "80s",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.bigrradio.com/",
+    "votes": 43088,
+    "clicks": 354,
+    "hls": false
+  },
+  {
+    "id": "4e84e0ca-3f2b-4376-9448-16124ca2c732",
+    "name": "NPO 2",
+    "url": "http://icecast.omroep.nl/radio2-bb-mp3",
+    "logo": "https://www.nporadio2.nl/svg/npo_radio2_logo.svg",
+    "country": "The Netherlands",
+    "code": "NL",
+    "tags": [
+      "mixed"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "https://www.nporadio2.nl/",
+    "votes": 490,
+    "clicks": 338,
+    "hls": false
+  },
+  {
+    "id": "9619f126-0601-11e8-ae97-52543be04c81",
+    "name": "Virgin Radio Classic Rock",
+    "url": "http://icy.unitedradio.it/VirginRockClassics.mp3",
+    "logo": "",
+    "country": "Italy",
+    "code": "IT",
+    "tags": [
+      "classic rock",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.virginradio.it/sezioni/1219/virgin-radio-rock-classic",
+    "votes": 38855,
+    "clicks": 334,
+    "hls": false
+  },
+  {
+    "id": "6f865173-8dc8-48e7-bbb8-c30a0261c074",
+    "name": "Kiss FM España",
+    "url": "https://adhandler.kissfmradio.cires21.com/get_link?url=https://bbkissfm.kissfmradio.cires21.com/bbkissfm.mp3",
+    "logo": "https://www.kissfm.es/wp-content/uploads/2020/09/favicon_KISS.jpg",
+    "country": "Spain",
+    "code": "ES",
+    "tags": [
+      "80s",
+      "90s",
+      "hits"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.kissfm.es/",
+    "votes": 732,
+    "clicks": 330,
+    "hls": false,
+    "localLogo": "assets/logos/6f865173-8dc8-48e7-bbb8-c30a0261c074.jpg"
+  },
+  {
+    "id": "96336b01-0601-11e8-ae97-52543be04c81",
+    "name": "Hard Rock Heaven",
+    "url": "http://hydra.cdnstream.com/1521_128",
+    "logo": "",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "hard rock",
+      "metal",
+      "rock"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://hrhradio.com/",
+    "votes": 35564,
+    "clicks": 329,
+    "hls": false
+  },
+  {
+    "id": "caaa4c5a-16c8-11e9-a80b-52543be04c81",
+    "name": "Chocolate FM",
+    "url": "http://streaming5.elitecomunicacion.es:8082/live.mp3",
+    "logo": "https://www.chocolatefm.com/__ovh/common/img/favicon.ico",
+    "country": "Spain",
+    "code": "ES",
+    "tags": [
+      "chr",
+      "dance",
+      "español",
+      "latin",
+      "latin music",
+      "latino",
+      "pop",
+      "pop latino",
+      "reggaeton",
+      "top 40",
+      "trap"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "https://www.chocolatefm.com/",
+    "votes": 33605,
+    "clicks": 325,
+    "hls": false
+  },
+  {
+    "id": "53a94da3-c8e9-4754-95d8-979b8c5bd7a3",
+    "name": "WDR 5",
+    "url": "http://wdr-wdr5-live.icecast.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3",
+    "logo": "https://www1.wdr.de/resources-v5.134.1/img/favicon/apple-touch-icon.png",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "news",
+      "talk"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www1.wdr.de/radio/wdr5/",
+    "votes": 324,
+    "clicks": 321,
+    "hls": false,
+    "localLogo": "assets/logos/53a94da3-c8e9-4754-95d8-979b8c5bd7a3.png"
+  },
+  {
+    "id": "1fdc8bd2-a8a9-11e8-a907-52543be04c81",
+    "name": "1000 HITS 80s",
+    "url": "http://c2.auracast.net:8048/stream",
+    "logo": "",
+    "country": "Spain",
+    "code": "ES",
+    "tags": [
+      "70s",
+      "80s",
+      "90s",
+      "italo",
+      "italo dance",
+      "italo disco",
+      "oldies"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.1000hits80s.eu/",
+    "votes": 28247,
+    "clicks": 319,
+    "hls": false
+  },
+  {
+    "id": "9605ec6a-0601-11e8-ae97-52543be04c81",
+    "name": "WDR 2 Rheinland",
+    "url": "http://wdr-wdr2-rheinland.icecast.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3",
+    "logo": "https://www1.wdr.de/resources-v5.139.1/img/favicon/apple-touch-icon.png",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "music",
+      "news",
+      "talk"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www1.wdr.de/radio/wdr2/",
+    "votes": 7519,
+    "clicks": 319,
+    "hls": false,
+    "localLogo": "assets/logos/9605ec6a-0601-11e8-ae97-52543be04c81.png"
+  },
+  {
+    "id": "d45dff01-bb08-4703-992d-a679a0ba0b05",
+    "name": "Antenne Bayern",
+    "url": "https://stream.antenne.de/antenne/stream/mp3",
+    "logo": "https://i.postimg.cc/TYJQSsJx/1000002936.webp",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "pop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.antenne.de/programm/empfang/webradio",
+    "votes": 237,
+    "clicks": 317,
+    "hls": false
+  },
+  {
+    "id": "32da2113-229c-11e9-a80b-52543be04c81",
+    "name": "Classic FM",
+    "url": "http://media-ice.musicradio.com/ClassicFMMP3",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Classic_FM_logo.svg/472px-Classic_FM_logo.svg.png",
+    "country": "The United Kingdom Of Great Britain And Northern Ireland",
+    "code": "GB",
+    "tags": [
+      "classical"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.classicfm.com/",
+    "votes": 14342,
+    "clicks": 248,
+    "hls": false
+  },
+  {
+    "id": "a6abb430-8f82-4ce6-8f5d-77337759024b",
+    "name": "4Music",
+    "url": "https://s1.slotex.pl/shoutcast/7102/stream",
+    "logo": "https://4music4l.panelradiowy.pl/images/logos/67022-48.png",
+    "country": "Poland",
+    "code": "PL",
+    "tags": [
+      "game",
+      "local information",
+      "pop"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://mta4life.pl/",
+    "votes": 100,
+    "clicks": 29,
+    "hls": false,
+    "localLogo": "assets/logos/a6abb430-8f82-4ce6-8f5d-77337759024b.png"
+  },
+  {
+    "id": "0a736db1-5a66-4838-84fa-84012e2b4159",
+    "name": "SpriteLayer Video Game Radio",
+    "url": "http://www.spritelayerradio.com:8010/all",
+    "logo": "http://www.spritelayerradio.com/static/icons/production/120.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "game",
+      "video game music"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.spritelayerradio.com/",
+    "votes": 384,
+    "clicks": 25,
+    "hls": false,
+    "localLogo": "assets/logos/0a736db1-5a66-4838-84fa-84012e2b4159.png"
+  },
+  {
+    "id": "c34d5589-cc8c-445d-ace0-3a0a26576e0b",
+    "name": "Radio Animu",
+    "url": "https://stream.animu.moe/192",
+    "logo": "https://www.animu.moe/wp-content/uploads/2021/10/cropped-cropped-cropped-cropped-Logo-nova-com-slogan-1-189x69.webp",
+    "country": "Brazil",
+    "code": "BR",
+    "tags": [
+      "anime",
+      "game",
+      "j-pop"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "https://www.animu.moe/",
+    "votes": 10,
+    "clicks": 24,
+    "hls": false,
+    "localLogo": "assets/logos/c34d5589-cc8c-445d-ace0-3a0a26576e0b.webp"
+  },
+  {
+    "id": "b6fa9d93-97bf-48b0-8624-e8f84b817823",
+    "name": "Anon.FM",
+    "url": "https://icecast.anon.fm/radio",
+    "logo": "https://icecast.anon.fm/favicon.png",
+    "country": "The Russian Federation",
+    "code": "RU",
+    "tags": [
+      "anime",
+      "dnb",
+      "downtempo",
+      "experimental",
+      "jazz",
+      "psychedelic",
+      "rock",
+      "trance"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "https://anon.radio.fm/",
+    "votes": 46009,
+    "clicks": 462,
+    "hls": false,
+    "localLogo": "assets/logos/b6fa9d93-97bf-48b0-8624-e8f84b817823.png"
+  },
+  {
+    "id": "248a7684-7e28-4912-9812-efefc2bba2e1",
+    "name": "Gensokyo Radio",
+    "url": "https://stream.gensokyoradio.net/3",
+    "logo": "https://gensokyoradio.net/favicon.ico",
+    "country": "Japan",
+    "code": "JP",
+    "tags": [
+      "anime",
+      "touhou"
+    ],
+    "bitrate": 256,
+    "codec": "MP3",
+    "homepage": "https://gensokyoradio.net/",
+    "votes": 2459,
+    "clicks": 251,
+    "hls": false
+  },
+  {
+    "id": "38930961-d11a-451b-b8ee-cdadce9057ba",
+    "name": "Anime Para Ti",
+    "url": "https://stream.zeno.fm/qpn8mkt8c4duv",
+    "logo": "",
+    "country": "Japan",
+    "code": "JP",
+    "tags": [
+      "anime",
+      "anime openings",
+      "jpop",
+      "music"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.facebook.com/radioanimeparati",
+    "votes": 55,
+    "clicks": 194,
+    "hls": false
+  },
+  {
+    "id": "15d870bb-86aa-4f97-8360-b586f71886d4",
+    "name": "Radio Digital Malayali",
+    "url": "https://radio.digitalmalayali.in/listen/stream/radio.mp3",
+    "logo": "https://radio.digitalmalayali.in/static/uploads/album_art.1688135987.jpg",
+    "country": "India",
+    "code": "IN",
+    "tags": [
+      "lofi",
+      "hindi",
+      "bollywood"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://radio.digitalmalayali.in/",
+    "votes": 217,
+    "clicks": 202,
+    "hls": false,
+    "localLogo": "assets/logos/15d870bb-86aa-4f97-8360-b586f71886d4.jpg"
+  },
+  {
+    "id": "fa88d4ee-82ba-4531-aacd-6b4a58cec56e",
+    "name": "4YOU.fm",
+    "url": "https://myradio24.org/2455",
+    "logo": "https://4you.fm/logo-4you.png",
+    "country": "Poland",
+    "code": "PL",
+    "tags": [
+      "chillout",
+      "dance",
+      "edm",
+      "electronic",
+      "house",
+      "lofi",
+      "melodic techno"
+    ],
+    "bitrate": 320,
+    "codec": "MP3",
+    "homepage": "https://4you.fm/",
+    "votes": 11,
+    "clicks": 100,
+    "hls": false,
+    "localLogo": "assets/logos/fa88d4ee-82ba-4531-aacd-6b4a58cec56e.png"
+  },
+  {
+    "id": "7afae7e3-8d06-42f5-b59e-a52d6e09e60e",
+    "name": "RdMix Classic Rock",
+    "url": "https://cast1.torontocast.com:4610/stream",
+    "logo": "https://static.wixstatic.com/media/f361b3_1bad7e5fb9a54196b2ac2c2fe71d6e4f~mv2.jpg",
+    "country": "Canada",
+    "code": "CA",
+    "tags": [
+      "classic rock",
+      "70s",
+      "80s",
+      "90s"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://radiodimensionemix.torontocast.stream/",
+    "votes": 5401,
+    "clicks": 753,
+    "hls": false,
+    "localLogo": "assets/logos/7afae7e3-8d06-42f5-b59e-a52d6e09e60e.jpg"
+  },
+  {
+    "id": "a2b92b15-ce28-4007-a756-b431abeb1059",
+    "name": "A Mississippi Blues",
+    "url": "https://cast1.torontocast.com:4450/;",
+    "logo": "https://d1ujqdpfgkvqfi.cloudfront.net/favicon-generator/htdocs/favicons/2025-04-26/7358e7e8c2649a65c1a9d821887e32e3.ico.png",
+    "country": "Canada",
+    "code": "CA",
+    "tags": [
+      "blues",
+      "country"
+    ],
+    "bitrate": 320,
+    "codec": "MP3",
+    "homepage": "https://radiosuitenetwork.torontocast.stream/amississippiblues/",
+    "votes": 983,
+    "clicks": 223,
+    "hls": false
+  },
+  {
+    "id": "13d86ff8-058f-44e6-ba21-ccd065fb5dca",
+    "name": "Joint Radio Blues Rock",
+    "url": "https://jointil.com/stream-blues",
+    "logo": "https://www.jointil.com/broadcast/images/joint.radio350X350.png",
+    "country": "Israel",
+    "code": "IL",
+    "tags": [
+      "blues",
+      "rock"
+    ],
+    "bitrate": 320,
+    "codec": "MP3",
+    "homepage": "https://www.jointil.com/",
+    "votes": 614,
+    "clicks": 124,
+    "hls": false,
+    "localLogo": "assets/logos/13d86ff8-058f-44e6-ba21-ccd065fb5dca.png"
+  },
+  {
+    "id": "961aeb3b-0601-11e8-ae97-52543be04c81",
+    "name": "Ambient Modern",
+    "url": "http://radio.stereoscenic.com/mod-h",
+    "logo": "https://ambientmodern.com/wp-content/uploads/2020/05/cropped-ambient-modern-3000-180x180.png",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "ambient",
+      "chillout",
+      "non-commercial",
+      "relaxation music",
+      "relaxing"
+    ],
+    "bitrate": 256,
+    "codec": "MP3",
+    "homepage": "https://ambientmodern.com/",
+    "votes": 3827,
+    "clicks": 195,
+    "hls": false,
+    "localLogo": "assets/logos/961aeb3b-0601-11e8-ae97-52543be04c81.png"
+  },
+  {
+    "id": "00bc4f1d-050c-49ae-bc42-a8aaa5d0ff5b",
+    "name": "Sertaneja 106.7",
+    "url": "https://sc4s.cdn.upx.com:8067/stream",
+    "logo": "https://assets.clubefm.com.br/uploads/site/logo/2/106-sertaneja-4fff3e1f118ab621432fa4d74136e042e86b6eedbabf561ded0dfd61123d980e.png",
+    "country": "Brazil",
+    "code": "BR",
+    "tags": [
+      "country",
+      "sertanejo"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://www.106sertaneja.com.br/",
+    "votes": 649,
+    "clicks": 330,
+    "hls": false,
+    "localLogo": "assets/logos/00bc4f1d-050c-49ae-bc42-a8aaa5d0ff5b.png"
+  },
+  {
+    "id": "85675e8a-2ccb-4c2a-913b-79cd39d69667",
+    "name": "Soundtrack Radio Station",
+    "url": "http://quincy.torontocast.com:2410/stream",
+    "logo": "https://www.radio.net/images/broadcasts/9d/8d/39794/1/c300.png",
+    "country": "The Netherlands",
+    "code": "NL",
+    "tags": [
+      "soundtrack",
+      "cinema",
+      "instrumental"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://soundtrackradiostation.com/",
+    "votes": 294,
+    "clicks": 26,
+    "hls": false
+  },
+  {
+    "id": "826d4df8-a5c8-4040-b490-cb72123fc245",
+    "name": "ON Movies",
+    "url": "https://0n-movies.radionetz.de/0n-movies.mp3",
+    "logo": "https://www.0nradio.com/logos/0n-movies_600x600.jpg",
+    "country": "Germany",
+    "code": "DE",
+    "tags": [
+      "soundtrack",
+      "classical",
+      "musical"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "http://www.0nradio.com/",
+    "votes": 86,
+    "clicks": 23,
+    "hls": false,
+    "localLogo": "assets/logos/826d4df8-a5c8-4040-b490-cb72123fc245.jpg"
+  },
+  {
+    "id": "bf3a865d-ba29-4b09-ad4f-e5a4f4932b25",
+    "name": "ANTENNA4",
+    "url": "https://antenna4.radioca.st/stream",
+    "logo": "https://i.ibb.co/TDfjgKK1/A4-98-X98-2.png",
+    "country": "Italy",
+    "code": "IT",
+    "tags": [
+      "60s",
+      "70s",
+      "80s",
+      "retro"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://antenna4.eu/",
+    "votes": 1,
+    "clicks": 21,
+    "hls": false
+  },
+  {
+    "id": "960ebcf5-0601-11e8-ae97-52543be04c81",
+    "name": "La Grosse Radio Reggae",
+    "url": "http://hd.lagrosseradio.info/lagrosseradio-reggae-192.mp3",
+    "logo": "https://www.lagrosseradio.com/favicon.ico",
+    "country": "France",
+    "code": "FR",
+    "tags": [
+      "reggae"
+    ],
+    "bitrate": 192,
+    "codec": "MP3",
+    "homepage": "https://www.lagrosseradio.com/",
+    "votes": 32188,
+    "clicks": 199,
+    "hls": false
+  },
+  {
+    "id": "701106b9-59e3-11ea-be63-52543be04c81",
+    "name": "SomaFM Heavyweight Reggae",
+    "url": "https://ice4.somafm.com/reggae-256-mp3",
+    "logo": "https://somafm.com/img3/reggae400.jpg",
+    "country": "The United States Of America",
+    "code": "US",
+    "tags": [
+      "reggae",
+      "rocksteady",
+      "roots reggae",
+      "ska"
+    ],
+    "bitrate": 320,
+    "codec": "MP3",
+    "homepage": "https://somafm.com/reggae/",
+    "votes": 5354,
+    "clicks": 159,
+    "hls": false,
+    "localLogo": "assets/logos/701106b9-59e3-11ea-be63-52543be04c81.jpg"
+  },
+  {
+    "id": "8c45fcc8-a9fe-4e07-9a53-67b6a2a1fc76",
+    "name": "Intamixx Radio UK",
+    "url": "https://radio.intamixx.uk:8443/radio2",
+    "logo": "https://80s.intamixx.uk/images/imc8090.jpg",
+    "country": "The United Kingdom Of Great Britain And Northern Ireland",
+    "code": "GB",
+    "tags": [
+      "80s",
+      "90s",
+      "dance",
+      "drum and bass",
+      "electronic",
+      "funk",
+      "garage",
+      "jungle",
+      "mashup",
+      "old skool",
+      "reggae",
+      "vintage",
+      "world music"
+    ],
+    "bitrate": 128,
+    "codec": "MP3",
+    "homepage": "https://80s.intamixx.uk/",
+    "votes": 479,
+    "clicks": 153,
+    "hls": false,
+    "localLogo": "assets/logos/8c45fcc8-a9fe-4e07-9a53-67b6a2a1fc76.jpg"
+  }
+]

@@ -1,0 +1,14 @@
+Internet Radio Desktop for Windows, Rust source
+Copyright (c) 2026 bboyJohnn. See LICENSE for the MIT license.
+
+Station directory and metadata provided by Radio Browser (https://www.radio-browser.info/).
+Station names and logos belong to their respective owners. The MIT license for the code
+does not cover third-party station branding or broadcasts. Source URLs for logos,
+including those served by RadioBells, are recorded in assets/stations.json.
+Genre photographs are from the InternetRadio Android project. See assets/genre-images-credits.txt for the CC0 credits.
+The desktop app icon uses the InternetRadio Android project's store icon.
+The covers wave.png, north.png, city.png and ether.png were generated for this project with OpenAI image generation.
+The animated header and OKLCH colors in src/paint.rs were adapted from BannerWidget in Download Internet Video 1.6 by bboyJohnn (MIT).
+Icon font from lucide-static 1.91.0. See assets/lucide-LICENSE.txt for license text.
+Segoe UI is loaded from the local Windows installation. These system fonts are not redistributed.
+Rust dependencies and versions are listed in Cargo.toml and Cargo.lock.

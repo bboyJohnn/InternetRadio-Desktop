@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="336" viewBox="0 0 1280 336" role="img" aria-labelledby="title desc">
+  <title id="title">Internet Radio Desktop</title>
+  <desc id="desc">A luminous radio dial over flowing violet and blue sound waves. Windows x64, built with Rust.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".6">
+      <stop stop-color="#0b1027"/><stop offset="1" stop-color="#180d33"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#834eff" stop-opacity=".85"/><stop offset=".58" stop-color="#4f2dc5" stop-opacity=".38"/><stop offset="1" stop-color="#130c2f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#0e1028" stop-opacity="0"/><stop offset=".21" stop-color="#347df2"/><stop offset=".35" stop-color="#67e9ff"/><stop offset=".47" stop-color="#8f6bff"/><stop offset=".66" stop-color="#f7beff"/><stop offset=".84" stop-color="#ff70bb"/><stop offset="1" stop-color="#ffba85"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2=".5">
+      <stop stop-color="#72e9ff"/><stop offset=".51" stop-color="#bca3ff"/><stop offset="1" stop-color="#ffadde"/>
+    </linearGradient>
+    <linearGradient id="vinyl" x1="0" y1="0" x2=".95" y2="1">
+      <stop stop-color="#58479c"/><stop offset=".42" stop-color="#150e34"/><stop offset=".75" stop-color="#272051"/><stop offset="1" stop-color="#100a25"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1280" height="336" rx="26"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="336" fill="url(#base)"/>
+    <ellipse cx="966" cy="170" rx="527" ry="386" fill="url(#aura)"/>
+    <g fill="none" stroke="url(#wave)" stroke-width="1.35">
+      <path d="M408 239 C577 240.0 637 304.0 760 166.0 S924 78.0 1053 177.0 S1211 89.0 1350 157.0" stroke-opacity="0.90"/>
+      <path d="M408 239 C577 237.8 637 302.2 760 164.3 S924 85.5 1053 178.4 S1211 84.7 1350 154.6" stroke-opacity="0.89"/>
+      <path d="M408 239 C577 235.5 637 300.4 760 162.6 S924 93.1 1053 179.9 S1211 80.4 1350 152.1" stroke-opacity="0.87"/>
+      <path d="M408 239 C577 233.3 637 298.6 760 160.9 S924 100.6 1053 181.3 S1211 76.2 1350 149.7" stroke-opacity="0.84"/>
+      <path d="M408 239 C577 231.0 637 296.8 760 159.3 S924 108.1 1053 182.8 S1211 71.9 1350 147.3" stroke-opacity="0.79"/>
+      <path d="M408 239 C577 228.8 637 294.9 760 157.6 S924 115.7 1053 184.2 S1211 67.6 1350 144.8" stroke-opacity="0.73"/>
+      <path d="M408 239 C577 226.5 637 293.1 760 155.9 S924 123.2 1053 185.6 S1211 63.3 1350 142.4" stroke-opacity="0.67"/>
+      <path d="M408 239 C577 224.3 637 291.3 760 154.2 S924 130.7 1053 187.1 S1211 59.0 1350 139.9" stroke-opacity="0.59"/>
+      <path d="M408 239 C577 222.0 637 289.5 760 152.5 S924 138.3 1053 188.5 S1211 54.8 1350 137.5" stroke-opacity="0.52"/>
+      <path d="M408 239 C577 219.8 637 287.7 760 150.8 S924 145.8 1053 189.9 S1211 50.5 1350 135.1" stroke-opacity="0.45"/>
+      <path d="M408 239 C577 217.5 637 285.9 760 149.1 S924 153.3 1053 191.4 S1211 46.2 1350 132.6" stroke-opacity="0.37"/>
+      <path d="M408 239 C577 215.3 637 284.1 760 147.4 S924 160.8 1053 192.8 S1211 41.9 1350 130.2" stroke-opacity="0.31"/>
+      <path d="M408 239 C577 213.0 637 282.3 760 145.8 S924 168.4 1053 194.3 S1211 37.6 1350 127.8" stroke-opacity="0.25"/>
+      <path d="M408 239 C577 210.8 637 280.4 760 144.1 S924 175.9 1053 195.7 S1211 33.3 1350 125.3" stroke-opacity="0.20"/>
+      <path d="M408 239 C577 208.5 637 278.6 760 142.4 S924 183.4 1053 197.1 S1211 29.1 1350 122.9" stroke-opacity="0.17"/>
+      <path d="M408 239 C577 206.3 637 276.8 760 140.7 S924 191.0 1053 198.6 S1211 24.8 1350 120.4" stroke-opacity="0.15"/>
+      <path d="M408 239 C577 204.0 637 275.0 760 139.0 S924 198.5 1053 200.0 S1211 20.5 1350 118.0" stroke-opacity="0.14"/>
+      <path d="M408 239 C577 201.8 637 273.2 760 137.3 S924 206.0 1053 201.4 S1211 16.2 1350 115.6" stroke-opacity="0.15"/>
+      <path d="M408 239 C577 199.5 637 271.4 760 135.6 S924 213.6 1053 202.9 S1211 11.9 1350 113.1" stroke-opacity="0.17"/>
+      <path d="M408 239 C577 197.3 637 269.6 760 133.9 S924 221.1 1053 204.3 S1211 7.7 1350 110.7" stroke-opacity="0.20"/>
+      <path d="M408 239 C577 195.0 637 267.8 760 132.3 S924 228.6 1053 205.8 S1211 3.4 1350 108.3" stroke-opacity="0.25"/>
+      <path d="M408 239 C577 192.8 637 265.9 760 130.6 S924 236.2 1053 207.2 S1211 -0.9 1350 105.8" stroke-opacity="0.31"/>
+      <path d="M408 239 C577 190.5 637 264.1 760 128.9 S924 243.7 1053 208.6 S1211 -5.2 1350 103.4" stroke-opacity="0.37"/>
+      <path d="M408 239 C577 188.3 637 262.3 760 127.2 S924 251.2 1053 210.1 S1211 -9.5 1350 100.9" stroke-opacity="0.45"/>
+      <path d="M408 239 C577 186.0 637 260.5 760 125.5 S924 258.8 1053 211.5 S1211 -13.8 1350 98.5" stroke-opacity="0.52"/>
+      <path d="M408 239 C577 183.8 637 258.7 760 123.8 S924 266.3 1053 212.9 S1211 -18.0 1350 96.1" stroke-opacity="0.59"/>
+      <path d="M408 239 C577 181.5 637 256.9 760 122.1 S924 273.8 1053 214.4 S1211 -22.3 1350 93.6" stroke-opacity="0.67"/>
+      <path d="M408 239 C577 179.3 637 255.1 760 120.4 S924 281.3 1053 215.8 S1211 -26.6 1350 91.2" stroke-opacity="0.73"/>
+      <path d="M408 239 C577 177.0 637 253.3 760 118.8 S924 288.9 1053 217.3 S1211 -30.9 1350 88.8" stroke-opacity="0.79"/>
+      <path d="M408 239 C577 174.8 637 251.4 760 117.1 S924 296.4 1053 218.7 S1211 -35.2 1350 86.3" stroke-opacity="0.84"/>
+      <path d="M408 239 C577 172.5 637 249.6 760 115.4 S924 303.9 1053 220.1 S1211 -39.4 1350 83.9" stroke-opacity="0.87"/>
+      <path d="M408 239 C577 170.3 637 247.8 760 113.7 S924 311.5 1053 221.6 S1211 -43.7 1350 81.4" stroke-opacity="0.89"/>
+      <path d="M408 239 C577 168.0 637 246.0 760 112.0 S924 319.0 1053 223.0 S1211 -48.0 1350 79.0" stroke-opacity="0.90"/>
+    </g>
+    <g transform="translate(978 168)">
+      <g fill="none" stroke="#dacfff">
+        <circle r="207" stroke-opacity=".16"/><circle r="179" stroke-opacity=".29" stroke-dasharray="1 9"/>
+        <circle r="144" stroke-opacity=".28"/>
+      </g>
+      <g fill="none" stroke="#ede5ff" stroke-width="1.8">
+        <path transform="rotate(0)" d="M0 -131v17" stroke-opacity="1"/>
+        <path transform="rotate(4.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(9)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(13.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(18)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(22.5)" d="M0 -131v11" stroke-opacity=".8"/>
+        <path transform="rotate(27)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(31.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(36)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(40.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(45)" d="M0 -131v17" stroke-opacity="1"/>
+        <path transform="rotate(49.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(54)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(58.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(63)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(67.5)" d="M0 -131v11" stroke-opacity=".8"/>
+        <path transform="rotate(72)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(76.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(81)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(85.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(90)" d="M0 -131v17" stroke-opacity="1"/>
+        <path transform="rotate(94.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(99)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(103.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(108)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(112.5)" d="M0 -131v11" stroke-opacity=".8"/>
+        <path transform="rotate(117)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(121.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(126)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(130.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(135)" d="M0 -131v17" stroke-opacity="1"/>
+        <path transform="rotate(139.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(144)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(148.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(153)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(157.5)" d="M0 -131v11" stroke-opacity=".8"/>
+        <path transform="rotate(162)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(166.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(171)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(175.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(180)" d="M0 -131v17" stroke-opacity="1"/>
+        <path transform="rotate(184.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(189)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(193.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(198)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(202.5)" d="M0 -131v11" stroke-opacity=".8"/>
+        <path transform="rotate(207)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(211.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(216)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(220.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(225)" d="M0 -131v17" stroke-opacity="1"/>
+        <path transform="rotate(229.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(234)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(238.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(243)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(247.5)" d="M0 -131v11" stroke-opacity=".8"/>
+        <path transform="rotate(252)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(256.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(261)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(265.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(270)" d="M0 -131v17" stroke-opacity="1"/>
+        <path transform="rotate(274.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(279)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(283.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(288)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(292.5)" d="M0 -131v11" stroke-opacity=".8"/>
+        <path transform="rotate(297)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(301.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(306)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(310.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(315)" d="M0 -131v17" stroke-opacity="1"/>
+        <path transform="rotate(319.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(324)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(328.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(333)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(337.5)" d="M0 -131v11" stroke-opacity=".8"/>
+        <path transform="rotate(342)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(346.5)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(351)" d="M0 -131v5" stroke-opacity=".45"/>
+        <path transform="rotate(355.5)" d="M0 -131v5" stroke-opacity=".45"/>
+      </g>
+      <circle r="101" fill="url(#vinyl)" stroke="url(#accent)" stroke-width="3"/>
+      <g fill="none" stroke="#e0cfff" stroke-opacity=".18">
+        <circle r="93"/><circle r="88"/><circle r="83"/><circle r="78"/><circle r="73"/><circle r="68"/><circle r="63"/>
+      </g>
+      <circle r="54" fill="url(#accent)"/>
+      <path d="M-12 -20 Q-17 -23 -17 -16V16Q-17 23 -12 20L20 3Q25 0 20 -3Z" fill="#14102c"/>
+      <g transform="rotate(39)">
+        <path d="M0 -148V-105" stroke="#ffbada" stroke-width="3.5"/>
+        <circle cy="-144" r="6" fill="#fff"/><circle cy="-144" r="11" fill="#ffbada" fill-opacity=".4"/>
+      </g>
+    </g>
+    <g font-family="Segoe UI, Arial, sans-serif">
+      <g transform="translate(70 62)">
+        <circle r="5" fill="#7af6e0"/><circle r="11" stroke="#7af6e0" fill="none" stroke-opacity=".48" stroke-width="1.5"/>
+        <text x="26" y="6" font-size="17" font-weight="600" letter-spacing="3.1" fill="#c6d6f5">WINDOWS x64   /   BUILT WITH RUST</text>
+      </g>
+      <text x="54" y="158" font-size="84" font-weight="700" letter-spacing="-3" fill="#fbfaff">Internet Radio</text>
+      <text x="55" y="235" font-size="78" font-weight="700" letter-spacing="-2.5" fill="url(#accent)">Desktop</text>
+      <text x="61" y="291" font-size="23" fill="#d0d5f3">Live stations from around the world, on your own dial.</text>
+    </g>
+  </g>
+</svg>

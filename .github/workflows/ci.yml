@@ -1,0 +1,35 @@
+name: Windows Rust checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_BUILD_JOBS: "4"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Rust tools
+        run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - name: Formatting
+        run: cargo +stable fmt --all -- --check
+      - name: Check all targets
+        run: cargo +stable check --locked --all-targets
+      - name: Clippy
+        run: cargo +stable clippy --locked --all-targets -- -D warnings
+      - name: Unit and interaction tests
+        run: cargo +stable test --locked --all-targets
+      - name: Documentation tests
+        run: cargo +stable test --locked --doc
+      - name: Offscreen rendering and resizing
+        run: cargo +stable test --locked --lib -- --ignored --skip live_ --test-threads=1

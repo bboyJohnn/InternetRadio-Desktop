@@ -1,0 +1,39 @@
+# Build output, old versions and local exports
+/target/
+/release/
+/legacy-electron/
+/GitHub/
+node_modules/
+dist-ui/
+.smoke-*/
+*.exe
+*.msi
+*.pdb
+*.zip
+*.log
+
+# User profiles, playlists and local development files
+/Data/
+portable.flag
+library.json
+library.json.*
+*.m3u
+*.m3u8
+*.pls
+.env
+.env.*
+.vs/
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local design notes and comparison snapshots
+/assets/artwork.txt
+/assets/wave-artwork.txt
+/docs/*.png
+!/docs/home.png
+!/docs/style.png
+!/docs/eq.png
+!/docs/mini.png
