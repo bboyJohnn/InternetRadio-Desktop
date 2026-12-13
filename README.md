@@ -29,6 +29,8 @@ Use an up-to-date **Windows 10 or 11 x64** system and an internet connection for
 3. **Press Listen** on the home screen to start *My Wave*. Or press <kbd>Ctrl</kbd> + <kbd>K</kbd> and enter a station name.
 4. **Save a discovery.** Press <kbd>Ctrl</kbd> + <kbd>D</kbd> to favorite the current station. Drag its card onto a folder in the sidebar to organize it.
 
+In the left sidebar, just above **Settings**, click the round GitHub icon to open the [project page](https://github.com/bboyJohnn/InternetRadio-Desktop). The **Support** button next to it has a heart icon and opens the [author’s page](https://dalink.to/bboy_johnnlii) in your browser.
+
 ## Your language, your stations
 
 **Settings → Display language** changes the interface and country names. The player remembers your choice in your profile. Station names, track titles and your folder names stay as written. To find broadcasts in another language, use the **Language** filter in **Advanced search**.

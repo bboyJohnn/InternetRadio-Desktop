@@ -41,3 +41,4 @@ pub const PENCIL: &str = "\u{e1f9}";
 pub const COPY: &str = "\u{e09e}";
 pub const CHECK: &str = "\u{e06c}";
 pub const UPLOAD: &str = "\u{e19e}";
+pub const GITHUB: &str = "\u{f09b}";

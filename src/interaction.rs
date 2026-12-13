@@ -465,6 +465,7 @@ fn translated_actions_fit_the_smallest_window() {
         };
         let settings = small(&mut a);
         check(&settings, "Язык интерфейса");
+        check(&settings, "Поддержать");
         a.add_folder();
         let folder = small(&mut a);
         for key in [
@@ -532,4 +533,48 @@ fn station_copy_button_preserves_the_full_stream_url() {
     }
     assert!(copied);
     assert!(s.app.dialog.is_none());
+}
+
+#[test]
+fn project_buttons_open_only_their_own_browser_page() {
+    // Capture platform requests rather than launching a browser during tests.
+    let mut s = Screen::new();
+    let frame = s.frame(1320., vec![], Modifiers::NONE);
+    let add = find_label(&frame, "Добавить станцию").unwrap();
+    let links = find_label(&frame, "Поддержать").unwrap();
+    let settings = find_label(&frame, "Настройки").unwrap();
+    assert!(add.y < links.y && links.y < settings.y);
+    for (x, url) in [
+        (34., "https://github.com/bboyJohnn/InternetRadio-Desktop"),
+        (140., "https://dalink.to/bboy_johnnlii"),
+    ] {
+        let pos = pos2(x, 710.);
+        let mut requests = Vec::new();
+        for event in [
+            Event::PointerMoved(pos),
+            Event::PointerButton {
+                pos,
+                button: PointerButton::Primary,
+                pressed: true,
+                modifiers: Modifiers::NONE,
+            },
+            Event::PointerButton {
+                pos,
+                button: PointerButton::Primary,
+                pressed: false,
+                modifiers: Modifiers::NONE,
+            },
+        ] {
+            let frame = s.frame(1320., vec![event], Modifiers::NONE);
+            for command in frame.platform_output.commands {
+                if let OutputCommand::OpenUrl(request) = command {
+                    assert!(request.new_tab);
+                    requests.push(request.url);
+                }
+            }
+        }
+        assert_eq!(requests, [url]);
+        assert_eq!(s.app.page, Page::Home);
+        assert!(s.app.dialog.is_none());
+    }
 }

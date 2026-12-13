@@ -177,7 +177,8 @@ pub fn button_face(
         border(ui, rect.expand(2.), rect.height() / 2. + 2., fg)
     }
     let glyph = if name.is_empty() { 0. } else { 23. };
-    let space = (rect.width() - glyph - 16.).max(1.);
+    let padding = if rect.width() < 130. { 12. } else { 16. };
+    let space = (rect.width() - glyph - padding).max(1.);
     let mut size = if rect.height() >= 42. { 15. } else { 13.5 };
     let measure = |size| {
         ui.painter()
@@ -187,8 +188,14 @@ pub fn button_face(
     };
     let mut width = measure(size);
     if width > space {
+        // The text atlas rounds glyph metrics at each DPI. Check the actual
+        // width again instead of assuming font sizes scale linearly.
         size = (size * space / width).max(11.5);
         width = measure(size);
+        while width > space && size > 11.5 {
+            size = (size - 0.5).max(11.5);
+            width = measure(size);
+        }
         if width > space {
             response.clone().on_hover_text(label);
             width = space;

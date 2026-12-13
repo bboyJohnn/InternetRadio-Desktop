@@ -9,6 +9,67 @@ use crate::{
 use eframe::egui::{emath::GuiRounding, *};
 use std::time::{Duration, Instant};
 
+pub(crate) const PROJECT_URL: &str = "https://github.com/bboyJohnn/InternetRadio-Desktop";
+pub(crate) const SUPPORT_URL: &str = "https://dalink.to/bboy_johnnlii";
+
+// Keep external links outside the scrolling station list. Only an explicit
+// activation hands the constant URL to the default browser.
+fn project_links(ui: &mut Ui, row: Rect, p: Palette) {
+    let mark = square(row.left_center() + vec2(19., 0.), 38.);
+    let support = Rect::from_min_max(pos2(mark.right() + 8., row.top()), row.max);
+    let pink = if p.dark { hex(0xffa3bf) } else { hex(0xa41f51) };
+    for (area, title, url) in [
+        (mark, "GitHub", PROJECT_URL),
+        (support, tr("Поддержать автора"), SUPPORT_URL),
+    ] {
+        let response = target(ui, area, &format!("{title}\n{url}"));
+        response.widget_info(|| WidgetInfo::labeled(WidgetType::Link, true, title));
+        let active = response.hovered() || response.has_focus();
+        if url == PROJECT_URL {
+            fill(ui, area, 19., if active { p.tint } else { p.card });
+            border(
+                ui,
+                area,
+                19.,
+                if active {
+                    p.accent
+                } else {
+                    mix(p.line, p.dim, 0.28)
+                },
+            );
+            icon(
+                ui,
+                area.center(),
+                i::GITHUB,
+                21.,
+                if p.dark { WHITE } else { Color32::BLACK },
+            );
+        } else {
+            button_face(
+                ui,
+                &response,
+                "♥",
+                tr("Поддержать"),
+                mix(p.side, pink, 0.13),
+                pink,
+            );
+            border(
+                ui,
+                area,
+                19.,
+                if active {
+                    pink
+                } else {
+                    mix(p.side, pink, 0.30)
+                },
+            );
+        }
+        if response.clicked() {
+            ui.ctx().open_url(OpenUrl::new_tab(url));
+        }
+    }
+}
+
 // Share one continuous range across the header, navigation and player.
 fn wide(width: f32) -> f32 {
     remap_clamp(width, 860.0..=1150.0, 0.0..=1.0)
@@ -422,7 +483,16 @@ impl Radio {
         let x = gap;
         let w = a.width() - 2. * x;
         let h = remap_clamp(a.height(), 482.0..=630.0, 37.0..=47.0);
-        let list = r(0., a.top() + 9., a.width(), a.height() - 2. * h - 28.).round_ui();
+        let settings = r(x, a.bottom() - h - 12., w, h - 3.).round_ui();
+        let links = r(x, settings.top() - 44., w, 38.).round_ui();
+        let add_station = r(x, links.top() - h - 3., w, h - 3.).round_ui();
+        let list = r(
+            0.,
+            a.top() + 9.,
+            a.width(),
+            add_station.top() - a.top() - 17.,
+        )
+        .round_ui();
         let mut child = ui.new_child(UiBuilder::new().id_salt("menu").max_rect(list));
         child.set_clip_rect(list);
         ScrollArea::vertical()
@@ -525,7 +595,7 @@ impl Radio {
             });
         if self.nav_item(
             ui,
-            r(x, a.bottom() - 2. * h - 12., w, h - 3.),
+            add_station,
             i::CIRCLE_PLUS,
             tr("Добавить станцию"),
             false,
@@ -533,9 +603,10 @@ impl Radio {
         ) {
             self.add_station()
         }
+        project_links(ui, links, p);
         if self.nav_item(
             ui,
-            r(x, a.bottom() - h - 12., w, h - 3.),
+            settings,
             i::SETTINGS,
             tr("Настройки"),
             self.page == Page::Settings,
