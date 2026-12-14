@@ -1,9 +1,10 @@
 use crate::i18n::{msg, tr};
 use crate::{
     app::{Dialog, Page, Radio},
+    covers::Cover,
     icons,
     model::{clean, web_url, Folder},
-    paint,
+    paint::{self, action},
     player::Phase,
     playlists,
 };
@@ -79,20 +80,6 @@ fn field(ui: &mut Ui, label: &str, value: &mut String, hint: &str, max: usize) -
     ui.label(RichText::new(label).size(14.).strong());
     let response = input(ui, value, hint, max, ui.available_width());
     submitted(ui, &response)
-}
-
-fn action(
-    ui: &mut Ui,
-    width: f32,
-    glyph: &str,
-    label: &str,
-    bg: egui::Color32,
-    fg: egui::Color32,
-) -> bool {
-    let (_, response) = ui.allocate_exact_size(egui::vec2(width, 42.), egui::Sense::click());
-    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
-    paint::button_face(ui, &response, glyph, label, bg, fg);
-    response.clicked()
 }
 
 fn stream_preview(url: &str) -> String {
@@ -174,11 +161,7 @@ impl Radio {
     fn folder_dialog(&mut self, ui: &mut Ui) {
         let p = self.p;
         let new = self.folder_id.is_empty();
-        let label = if new {
-            tr("Название папки")
-        } else {
-            tr("Новое название")
-        };
+        let label = tr("Название папки");
         let count = self.folder_name.chars().count();
         ui.horizontal(|ui| {
             ui.label(RichText::new(label).size(15.).strong().color(p.fg));
@@ -203,6 +186,14 @@ impl Radio {
         if response.changed() {
             self.form_error.clear();
         }
+        ui.add_space(4.);
+        if self
+            .cover_draft
+            .show(ui, &mut self.art, p, &mut self.form_error)
+        {
+            response.request_focus();
+        }
+        let busy = self.cover_draft.busy();
         ui.add_space(9.);
         let width = (ui.available_width() - ui.spacing().item_spacing.x) * 0.5;
         let save = ui
@@ -210,26 +201,33 @@ impl Radio {
                 if action(ui, width, "", tr("Отмена"), p.tint, p.fg) {
                     self.dialog = None;
                 }
-                action(
-                    ui,
-                    width,
-                    if new {
-                        icons::FOLDER_PLUS
-                    } else {
-                        icons::CHECK
-                    },
-                    if new {
-                        tr("Создать папку")
-                    } else {
-                        tr("Сохранить")
-                    },
-                    p.accent,
-                    p.ink,
-                )
+                ui.add_enabled_ui(!busy, |ui| {
+                    action(
+                        ui,
+                        width,
+                        if new {
+                            icons::FOLDER_PLUS
+                        } else {
+                            icons::CHECK
+                        },
+                        if new {
+                            tr("Создать папку")
+                        } else {
+                            tr("Сохранить")
+                        },
+                        p.accent,
+                        p.ink,
+                    )
+                })
+                .inner
             })
             .inner;
-        if save || submitted(ui, &response) {
-            match self.store_folder(&self.folder_id.clone(), &self.folder_name.clone()) {
+        if !busy && (save || submitted(ui, &response)) {
+            match self.store_folder(
+                &self.folder_id.clone(),
+                &self.folder_name.clone(),
+                self.cover_draft.selected.clone(),
+            ) {
                 Ok(_) => self.dialog = None,
                 Err(msg) => {
                     self.form_error = msg;
@@ -282,6 +280,17 @@ impl Radio {
         let logo = paint::square(card.left_center() + egui::vec2(44., 0.), 62.);
         self.logo(ui, &s, logo, 12.);
         let position = card.left_center() + egui::vec2(91., 0.);
+        let reserve = if self.lib.settings.show_listeners {
+            let reading = self.audience.reading(&s, true);
+            paint::listener_badge(
+                ui,
+                paint::ListenerBadge::Right(card.right_center() - egui::vec2(12., 0.)),
+                reading,
+                p,
+            )
+        } else {
+            0.
+        };
         paint::text(
             ui,
             position - egui::vec2(0., 12.),
@@ -289,7 +298,7 @@ impl Radio {
             20.,
             true,
             p.fg,
-            card.width() - 103.,
+            card.width() - 103. - reserve,
         );
         paint::text(
             ui,
@@ -298,7 +307,7 @@ impl Radio {
             14.,
             false,
             p.dim,
-            card.width() - 103.,
+            card.width() - 103. - reserve,
         );
         hover.on_hover_text(&s.name);
         ui.add_space(4.);
@@ -513,7 +522,7 @@ impl Radio {
             })
             .inner;
         if create {
-            match self.store_folder("", &name) {
+            match self.store_folder("", &name, Cover::Plain) {
                 Ok(i) => {
                     self.lib.folders[i].ids.push(s.id.clone());
                     if !self.liked(&s) {
@@ -613,7 +622,7 @@ impl Radio {
         }
     }
 
-    fn store_folder(&mut self, id: &str, name: &str) -> Result<usize, String> {
+    fn store_folder(&mut self, id: &str, name: &str, cover: Cover) -> Result<usize, String> {
         let name = clean(name, 60);
         if name.is_empty() {
             return Err(tr("Введите название папки.").into());
@@ -632,6 +641,7 @@ impl Radio {
                 id: Uuid::new_v4().to_string(),
                 name,
                 ids: Vec::new(),
+                cover,
             });
             self.lib.folders.len() - 1
         } else {
@@ -642,6 +652,7 @@ impl Radio {
                 .position(|f| f.id == id)
                 .ok_or(tr("Папка уже удалена."))?;
             self.lib.folders[i].name = name;
+            self.lib.folders[i].cover = cover;
             i
         };
         self.changed();
@@ -908,7 +919,7 @@ mod tests {
         a.player.start(&a.matches, 0, false);
         a.player.phase = Phase::Live;
         a.player.title = "Old".into();
-        let i = a.store_folder("", "Джаз").unwrap();
+        let i = a.store_folder("", "Джаз", Cover::Plain).unwrap();
         a.lib.folders[i].ids.push(initial.id.clone());
         a.draft = initial.clone();
         a.draft.name = "Обновлённая".into();
@@ -952,10 +963,14 @@ mod tests {
         assert!(a.store_custom().is_err());
         assert_eq!(a.lib, original);
 
-        let i = a.store_folder("", "Утро").unwrap();
-        assert!(a.store_folder("", " утро ").is_err());
+        let i = a
+            .store_folder("", "Утро", Cover::Preset("wave.png"))
+            .unwrap();
+        assert!(a.store_folder("", " утро ", Cover::Plain).is_err());
+        assert_eq!(a.lib.folders[i].cover, Cover::Preset("wave.png"));
         let id = a.lib.folders[i].id.clone();
-        a.store_folder(&id, "Вечер").unwrap();
+        a.store_folder(&id, "Вечер", Cover::Plain).unwrap();
+        assert!(a.lib.folders[i].cover.is_plain());
         assert_eq!(a.lib.folders.len(), 1);
         assert_eq!(a.lib.folders[i].id, id);
         assert_eq!(a.lib.folders[i].name, "Вечер");

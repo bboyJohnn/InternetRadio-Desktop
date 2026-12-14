@@ -1,0 +1,3 @@
+Country flags from Flagpedia.net (public domain).
+https://flagpedia.net/download
+PNG set from https://flagcdn.com/w160.zip, two-letter country codes only.

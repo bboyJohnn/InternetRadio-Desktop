@@ -4,6 +4,10 @@ use crate::{
     catalog::Filters,
     feed::GENRES,
     icons as i,
+    model::{
+        ListenerPosition, DEFAULT_LISTENER_SIZE, DEFAULT_PLAYER_TEXT_SIZE, LISTENER_SIZE,
+        PLAYER_TEXT_SIZE,
+    },
     paint::*,
 };
 use eframe::egui::*;
@@ -70,6 +74,325 @@ fn accept(ui: &mut Ui, p: Palette, t: &str) -> bool {
     )
     .clicked()
 }
+fn setting_switch(ui: &mut Ui, p: Palette, state: &mut bool, label: &str) {
+    switch_row(ui, p, state, label, None);
+}
+
+fn switch_row(ui: &mut Ui, p: Palette, state: &mut bool, label: &str, glyph: Option<&str>) {
+    let (row, response) = ui.allocate_exact_size(vec2(ui.available_width(), 38.), Sense::click());
+    let mut response = response
+        .on_hover_cursor(CursorIcon::PointingHand)
+        .on_hover_text(label);
+    if response.clicked() {
+        *state = !*state;
+        response.mark_changed();
+    }
+    response
+        .widget_info(|| WidgetInfo::selected(WidgetType::Checkbox, ui.is_enabled(), *state, label));
+    if response.hovered() || response.has_focus() {
+        fill(ui, row, 10., p.tint);
+    }
+    let inset = if let Some(glyph) = glyph {
+        icon(ui, row.left_center() + vec2(16., 0.), glyph, 17., p.accent);
+        34.
+    } else {
+        6.
+    };
+    text(
+        ui,
+        row.left_center() + vec2(inset, 0.),
+        label,
+        15.,
+        false,
+        p.fg,
+        row.width() - inset - 71.,
+    );
+    let track = Rect::from_center_size(row.right_center() - vec2(29., 0.), vec2(44., 24.));
+    fill(
+        ui,
+        track,
+        12.,
+        if *state {
+            p.accent
+        } else {
+            mix(p.card, p.dim, 0.35)
+        },
+    );
+    let step = ui.ctx().animate_bool(response.id, *state);
+    ui.painter().circle_filled(
+        track.center() + vec2(-10. + 20. * step, 0.),
+        8.,
+        if *state { p.ink } else { p.fg },
+    );
+}
+
+// Small schematics show the actual relative position of the counter, text and heart.
+fn listener_positions(ui: &mut Ui, p: Palette, current: &mut ListenerPosition) {
+    use ListenerPosition::*;
+    let width = (ui.available_width() - 2. * ui.spacing().item_spacing.x) / 3.;
+    ui.horizontal(|ui| {
+        for (position, label) in [
+            (BesideName, tr("Справа от названия")),
+            (BelowName, tr("Под названием")),
+            (AfterHeart, tr("После сердечка")),
+        ] {
+            let (card, mut response) = ui.allocate_exact_size(vec2(width, 76.), Sense::click());
+            response = response
+                .on_hover_cursor(CursorIcon::PointingHand)
+                .on_hover_text(label);
+            if response.clicked() && *current != position {
+                *current = position;
+                response.mark_changed();
+            }
+            let selected = *current == position;
+            response.widget_info(|| {
+                WidgetInfo::selected(WidgetType::RadioButton, ui.is_enabled(), selected, label)
+            });
+            let ink = if selected { p.accent } else { p.fg };
+            let hover = response.hovered() || response.has_focus();
+            fill(ui, card, 12., if selected || hover { p.tint } else { p.bg });
+            border(
+                ui,
+                card,
+                12.,
+                if selected {
+                    p.accent
+                } else if hover {
+                    mix(p.line, p.accent, 0.65)
+                } else {
+                    p.line
+                },
+            );
+            let c = card.center() - vec2(0., 11.);
+            fill(
+                ui,
+                square(c - vec2(53., 0.), 28.),
+                7.,
+                mix(p.side, ink, 0.17),
+            );
+            icon(ui, c - vec2(53., 0.), i::RADIO, 16., ink);
+            let name = r(
+                c.x - 32.,
+                c.y - 8.,
+                if position == BesideName { 43. } else { 57. },
+                5.,
+            );
+            fill(ui, name, 2.5, mix(p.side, p.fg, 0.80));
+            let sub_x = if position == BelowName {
+                c.x - 3.
+            } else {
+                c.x - 32.
+            };
+            fill(
+                ui,
+                r(
+                    sub_x,
+                    c.y + 5.,
+                    if position == BelowName { 28. } else { 37. },
+                    4.,
+                ),
+                2.,
+                p.dim,
+            );
+            let badge = match position {
+                BesideName => c + vec2(29., -6.),
+                BelowName => c + vec2(-21., 7.),
+                AfterHeart => c + vec2(57., 0.),
+            };
+            let heart = if position == AfterHeart { 35. } else { 58. };
+            icon(ui, c + vec2(heart, 0.), i::HEART, 14., p.dim);
+            fill(
+                ui,
+                Rect::from_center_size(badge, vec2(23., 13.)),
+                6.5,
+                p.accent,
+            );
+            headphones(ui, badge, 0.65, p.ink);
+            let label_width = ui
+                .painter()
+                .layout_no_wrap(label.to_owned(), font(14., true), ink)
+                .size()
+                .x;
+            let size = (14. * (width - 14.) / label_width.max(1.)).clamp(11., 14.);
+            center(ui, card.center() + vec2(0., 19.), label, size, true, ink);
+        }
+    });
+}
+
+fn size_row(
+    ui: &mut Ui,
+    p: Palette,
+    label: &str,
+    value: &mut u8,
+    range: std::ops::RangeInclusive<u8>,
+    default: u8,
+) {
+    let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 40.), Sense::hover());
+    let right = row.right_center();
+    let slider_width = (row.width() * 0.28).clamp(128., 220.);
+    let minus = right - vec2(140. + slider_width, 0.);
+    text(
+        ui,
+        row.left_center() + vec2(6., 0.),
+        label,
+        15.,
+        false,
+        p.fg,
+        minus.x - row.left() - 28.,
+    );
+    let shift = |ui: &mut Ui, at: Pos2, glyph: &str, enabled: bool| {
+        if enabled {
+            ib(ui, at, glyph, label, p.accent, 30.)
+        } else {
+            icon(ui, at, glyph, 16., p.dim);
+            false
+        }
+    };
+    if shift(ui, minus, i::MINUS, *value > *range.start()) {
+        *value -= 1;
+    }
+    if shift(ui, right - vec2(94., 0.), i::PLUS, *value < *range.end()) {
+        *value += 1;
+    }
+    if ib(
+        ui,
+        right - vec2(16., 0.),
+        i::REFRESH_CW,
+        tr("По умолчанию"),
+        p.dim,
+        30.,
+    ) {
+        *value = default;
+    }
+    let area = r(minus.x + 23., right.y - 15., slider_width, 30.);
+    let mut slider = ui.new_child(UiBuilder::new().max_rect(area).id_salt(label));
+    slider.spacing_mut().slider_width = slider_width;
+    slider.visuals_mut().selection.bg_fill = p.accent;
+    slider.put(
+        area,
+        Slider::new(value, range)
+            .show_value(false)
+            .step_by(1.)
+            .trailing_fill(true),
+    );
+    center(
+        ui,
+        right - vec2(60., 0.),
+        &value.to_string(),
+        15.,
+        true,
+        p.accent,
+    );
+}
+// Keep captions close to their controls, with a larger gap between rows.
+fn filter_caption(ui: &mut Ui, p: Palette, label: &str) -> Response {
+    ui.spacing_mut().item_spacing.y = 5.;
+    ui.add(
+        Label::new(RichText::new(label).font(font(14., true)).color(p.fg))
+            .halign(Align::LEFT)
+            .selectable(false)
+            .sense(Sense::click()),
+    )
+    .on_hover_cursor(CursorIcon::PointingHand)
+}
+
+fn filter_choice(
+    ui: &mut Ui,
+    p: Palette,
+    label: &str,
+    value: &mut String,
+    choices: &[(&str, &str)],
+) {
+    let caption = filter_caption(ui, p, label);
+    ui.spacing_mut().interact_size.y = 40.;
+    ui.spacing_mut().button_padding.x = 13.;
+    let selected = choices
+        .iter()
+        .find(|(key, _)| *key == value.as_str())
+        .map_or(value.as_str(), |choice| choice.1);
+    let response = ComboBox::from_id_salt(label)
+        .width(ui.available_width())
+        .selected_text(RichText::new(selected).size(15.).color(p.fg))
+        .show_ui(ui, |ui| {
+            ui.spacing_mut().interact_size.y = 30.;
+            ui.spacing_mut().item_spacing.y = 2.;
+            for &(key, text) in choices {
+                ui.selectable_value(value, key.to_owned(), text);
+            }
+        })
+        .response
+        .labelled_by(caption.id);
+    if caption.clicked() {
+        response.request_focus();
+    }
+}
+
+fn filter_range(
+    ui: &mut Ui,
+    p: Palette,
+    label: &str,
+    min: &mut u32,
+    max: &mut u32,
+    limit: u32,
+    known: Option<&mut bool>,
+) {
+    Frame::new()
+        .fill(mix(p.side, p.accent, 0.055))
+        .stroke((1., mix(p.line, p.accent, 0.22)))
+        .inner_margin(Margin::symmetric(13, 11))
+        .corner_radius(14)
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing = vec2(12., 7.);
+            ui.spacing_mut().interact_size.y = 24.;
+            let (header, _) =
+                ui.allocate_exact_size(vec2(ui.available_width(), 21.), Sense::hover());
+            let at = header.left_center() + vec2(10., 0.);
+            if known.is_some() {
+                headphones(ui, at, 1.15, p.accent);
+            } else {
+                icon(ui, at, i::SLIDERS_HORIZONTAL, 17., p.accent);
+            }
+            text(
+                ui,
+                at + vec2(17., 0.),
+                label,
+                15.,
+                true,
+                p.fg,
+                header.width() - 27.,
+            );
+            ui.columns(2, |cols| {
+                for (col, (caption, value)) in
+                    cols.iter_mut().zip([(tr("от"), min), (tr("до"), max)])
+                {
+                    col.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 6.;
+                        ui.spacing_mut().button_padding.x = 4.;
+                        let prefix = ui.label(RichText::new(caption).size(14.).color(p.dim));
+                        ui.add_sized(
+                            [ui.available_width(), 35.],
+                            DragValue::new(value).range(0..=limit),
+                        )
+                        .labelled_by(prefix.id)
+                        .on_hover_text(tr("0 — любой"));
+                    });
+                }
+            });
+            ui.horizontal(|ui| {
+                if let Some(known) = known {
+                    ui.spacing_mut().icon_spacing = 8.;
+                    ui.checkbox(
+                        known,
+                        RichText::new(tr("Только с данными")).size(14.).color(p.fg),
+                    );
+                } else {
+                    ui.label(RichText::new(tr("0 — любой")).size(14.).color(p.dim));
+                }
+            });
+        });
+}
+
 impl Radio {
     pub fn dialogs(&mut self, ctx: &Context) {
         let Some(d) = self.dialog.clone() else { return };
@@ -79,7 +402,7 @@ impl Radio {
             Dialog::FillFolder => (tr("Станции в папке"), 450.),
             Dialog::Style => (tr("Оформление"), 550.),
             Dialog::Tune => (tr("Настроить волну"), 460.),
-            Dialog::Filters => (tr("Поиск по параметрам"), 480.),
+            Dialog::Filters => (tr("Поиск по параметрам"), 650.),
             Dialog::Eq => (tr("Эквалайзер"), 540.),
             Dialog::Timer => (tr("Таймер сна"), 440.),
             Dialog::Keys => (tr("Сочетания клавиш"), 440.),
@@ -95,7 +418,7 @@ impl Radio {
                 if self.folder_id.is_empty() {
                     tr("Создать папку")
                 } else {
-                    tr("Переименовать папку")
+                    tr("Изменить папку")
                 },
                 450.,
             ),
@@ -126,6 +449,7 @@ impl Radio {
                     Dialog::Folder if self.folder_id.is_empty() => i::FOLDER_PLUS,
                     Dialog::Folder | Dialog::FillFolder => i::FOLDER,
                     Dialog::Actions | Dialog::Station => i::RADIO,
+                    Dialog::Filters => i::SLIDERS_HORIZONTAL,
                     _ => "",
                 };
                 let inset = if symbol.is_empty() {
@@ -189,6 +513,10 @@ impl Radio {
                                 for (label, k) in [
                                     (tr("Пауза или эфир"), tr("Пробел")),
                                     (tr("Найти станцию"), "Ctrl K"),
+                                    (tr("Масштаб интерфейса"), tr("Ctrl + колесо мыши")),
+                                    (tr("Увеличить масштаб"), "Ctrl +"),
+                                    (tr("Уменьшить масштаб"), "Ctrl −"),
+                                    (tr("Сбросить масштаб"), "Ctrl 0"),
                                     (tr("Переключать станции"), "Ctrl ← / →"),
                                     (tr("Громкость"), "↑ / ↓"),
                                     (tr("Выключить звук"), "M"),
@@ -229,10 +557,21 @@ impl Radio {
         let p = self.p;
         let s = &mut self.lib.settings;
         let before = s.clone();
-        let (a, _) = ui.allocate_exact_size(vec2(ui.available_width(), 104.), Sense::hover());
+        let compact = ui.ctx().screen_rect().height() < 620.;
+        ui.spacing_mut().item_spacing.y = if compact { 4. } else { 6. };
+        let cover_height = if compact { 54. } else { 76. };
+        let (a, _) = ui.allocate_exact_size(
+            vec2(ui.available_width(), cover_height + 28.),
+            Sense::hover(),
+        );
         let w = (a.width() - 36.) / 4.;
         for (j, (path, title, index)) in SCENES.into_iter().enumerate() {
-            let area = r(a.left() + j as f32 * (w + 12.), a.top() + 3., w, 76.);
+            let area = r(
+                a.left() + j as f32 * (w + 12.),
+                a.top() + 3.,
+                w,
+                cover_height,
+            );
             self.art.image(ui, &format!("{path}.png"), area, 11.);
             let active = s.scene == path;
             if active {
@@ -268,6 +607,54 @@ impl Radio {
                 ("system", tr("Как в Windows")),
             ],
         );
+        let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 46.), Sense::hover());
+        center(
+            ui,
+            row.left_center() + vec2(72., 0.),
+            tr("Эмблема"),
+            15.,
+            false,
+            p.fg,
+        );
+        let width = (row.width() - 160.) / 2.;
+        for (index, (android, label)) in [(true, "Android"), (false, tr("Радиоволны"))]
+            .into_iter()
+            .enumerate()
+        {
+            let at = row.left() + 152. + index as f32 * (width + 8.);
+            let tile = r(at, row.top(), width, row.height());
+            let mut response = target(ui, tile, label);
+            if response.clicked() {
+                s.android_logo = android;
+                response.mark_changed();
+            }
+            let selected = s.android_logo == android;
+            response.widget_info(|| {
+                WidgetInfo::selected(WidgetType::RadioButton, true, selected, label)
+            });
+            let focus = response.hovered() || response.has_focus();
+            fill(ui, tile, 12., if selected || focus { p.tint } else { p.bg });
+            border(
+                ui,
+                tile,
+                12.,
+                if selected || focus { p.accent } else { p.line },
+            );
+            let mark = square(tile.left_center() + vec2(24., 0.), 34.);
+            if !android {
+                fill(ui, mark, 11., hex(0x1366ab));
+            }
+            crate::chrome::header_mark(&mut self.art, ui, mark, android);
+            text(
+                ui,
+                tile.left_center() + vec2(49., 0.),
+                label,
+                14.,
+                selected,
+                if selected { p.accent } else { p.fg },
+                width - 58.,
+            );
+        }
         ui.horizontal(|ui| {
             ui.add_sized(
                 [144., 38.],
@@ -316,6 +703,7 @@ impl Radio {
                     wave_hue: 258,
                     wave_saturation: 100,
                     wave_motion: true,
+                    android_logo: true,
                     ..current
                 };
             }
@@ -378,63 +766,123 @@ impl Radio {
         }
     }
     fn filter_ui(&mut self, ui: &mut Ui) {
+        let p = self.p;
         let f = &mut self.filter_draft;
-        for (label, val, hint) in [
-            (tr("Станция"), &mut f.name, tr("Название")),
-            (tr("Жанр"), &mut f.tag, "rock, jazz, pop"),
-            (tr("Код страны"), &mut f.countrycode, "RU, US, DE"),
-            (tr("Язык"), &mut f.language, "russian, english"),
+        let listeners = self.lib.settings.show_listeners;
+        let mut sorts = vec![
+            ("", tr("По популярности")),
+            ("votes", tr("По оценке")),
+            ("name", tr("По названию")),
+            ("bitrate", tr("По битрейту")),
+            ("clicktrend", tr("В тренде")),
+            ("random", tr("Вперемешку")),
+        ];
+        if listeners {
+            sorts.insert(1, ("listeners", tr("По числу слушателей")));
+        } else {
+            f.clear_listeners();
+        }
+
+        let gap = if ui.ctx().screen_rect().height() < 570. {
+            10.
+        } else {
+            16.
+        };
+        ui.spacing_mut().item_spacing = vec2(20., gap);
+        let inactive = &mut ui.visuals_mut().widgets.inactive;
+        inactive.weak_bg_fill = p.bg;
+        inactive.bg_fill = p.bg;
+        inactive.bg_stroke = Stroke::new(1_f32, mix(p.line, p.dim, 0.52));
+
+        for row in [
+            [
+                (tr("Станция"), &mut f.name, tr("Название")),
+                (tr("Жанр"), &mut f.tag, "rock, jazz, pop"),
+            ],
+            [
+                (tr("Код страны"), &mut f.countrycode, "RU, US, DE"),
+                (tr("Язык"), &mut f.language, "russian, english"),
+            ],
         ] {
-            ui.horizontal(|ui| {
-                ui.add_sized([144., 33.], Label::new(label).halign(Align::LEFT));
-                ui.add_sized(
-                    [ui.available_width(), 33.],
-                    TextEdit::singleline(val).hint_text(hint).char_limit(160),
-                );
+            ui.columns(2, |cols| {
+                for (col, (label, value, hint)) in cols.iter_mut().zip(row) {
+                    let caption = filter_caption(col, p, label);
+                    let input = col
+                        .add(
+                            TextEdit::singleline(value)
+                                .char_limit(160)
+                                .min_size(vec2(0., 40.))
+                                .margin(Margin::symmetric(13, 8))
+                                .vertical_align(Align::Center)
+                                .text_color(p.fg)
+                                .hint_text(RichText::new(hint).color(p.dim)),
+                        )
+                        .labelled_by(caption.id);
+                    if caption.clicked() {
+                        input.request_focus();
+                    }
+                }
             });
         }
-        choose(
-            ui,
-            tr("Кодек"),
-            &mut f.codec,
-            &[
-                ("", tr("Любой")),
-                ("MP3", "MP3"),
-                ("AAC", "AAC"),
-                ("AAC+", "AAC+"),
-                ("OGG", "OGG"),
-                ("FLAC", "FLAC"),
-                ("OPUS", "Opus"),
-            ],
-        );
-        ui.horizontal(|ui| {
-            ui.add_sized(
-                [144., 32.],
-                Label::new(tr("Битрейт, кбит/с")).halign(Align::LEFT),
+        ui.columns(2, |cols| {
+            filter_choice(
+                &mut cols[0],
+                p,
+                tr("Кодек"),
+                &mut f.codec,
+                &[
+                    ("", tr("Любой")),
+                    ("MP3", "MP3"),
+                    ("AAC", "AAC"),
+                    ("AAC+", "AAC+"),
+                    ("OGG", "OGG"),
+                    ("FLAC", "FLAC"),
+                    ("OPUS", "Opus"),
+                ],
             );
-            ui.label(tr("от"));
-            ui.add(DragValue::new(&mut f.bitrate_min).range(0..=10000));
-            ui.label(tr("до"));
-            ui.add(DragValue::new(&mut f.bitrate_max).range(0..=10000));
-            ui.weak(tr("0 — любой"));
+            filter_choice(&mut cols[1], p, tr("Сортировка"), &mut f.order, &sorts);
         });
-        choose(
-            ui,
-            tr("Сортировка"),
-            &mut f.order,
-            &[
-                ("", tr("По популярности")),
-                ("votes", tr("По оценке")),
-                ("name", tr("По названию")),
-                ("bitrate", tr("По битрейту")),
-                ("clicktrend", tr("В тренде")),
-                ("random", tr("Вперемешку")),
-            ],
-        );
-        if ui.button(tr("Сбросить фильтры")).clicked() {
-            *f = Filters::default()
-        }
-        if accept(ui, self.p, tr("Искать")) {
+        ui.columns(if listeners { 2 } else { 1 }, |cols| {
+            filter_range(
+                &mut cols[0],
+                p,
+                tr("Битрейт, кбит/с"),
+                &mut f.bitrate_min,
+                &mut f.bitrate_max,
+                10000,
+                None,
+            );
+            if listeners {
+                filter_range(
+                    &mut cols[1],
+                    p,
+                    tr("Слушатели сейчас"),
+                    &mut f.listeners_min,
+                    &mut f.listeners_max,
+                    u32::MAX,
+                    Some(&mut f.known_listeners),
+                );
+            }
+        });
+
+        let width = (ui.available_width() - ui.spacing().item_spacing.x) / 2.;
+        let submit = ui
+            .horizontal(|ui| {
+                if action(
+                    ui,
+                    width,
+                    i::REFRESH_CW,
+                    tr("Сбросить фильтры"),
+                    p.tint,
+                    p.fg,
+                ) {
+                    *f = Filters::default();
+                    self.form_error.clear();
+                }
+                action(ui, width, i::SEARCH, tr("Искать"), p.accent, p.ink)
+            })
+            .inner;
+        if submit {
             f.countrycode = f.countrycode.trim().to_ascii_uppercase();
             f.name = f.name.trim().to_string();
             f.tag = f.tag.trim().to_string();
@@ -448,6 +896,10 @@ impl Radio {
             }
             if f.bitrate_max > 0 && f.bitrate_min > f.bitrate_max {
                 self.form_error = tr("Проверьте диапазон битрейта").into();
+                return;
+            }
+            if f.listeners_max > 0 && f.listeners_min > f.listeners_max {
+                self.form_error = tr("Минимум слушателей не должен превышать максимум").into();
                 return;
             }
             let filters = f.clone();
@@ -553,7 +1005,7 @@ impl Radio {
             x,
             y,
             w.min(920.),
-            1040.,
+            1320.,
         )));
         let ui = &mut panel;
         let old = self.lib.settings.clone();
@@ -617,6 +1069,7 @@ impl Radio {
                             });
                     });
                 });
+                self.zoom_row(ui);
             });
         heading(ui, tr("Интерфейс и звук"));
         group.show(ui, |ui| {
@@ -678,10 +1131,68 @@ impl Radio {
                 }
             }
         });
+        heading(ui, tr("Счётчик слушателей"));
+        group.show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            let s = &mut self.lib.settings;
+            setting_switch(
+                ui,
+                p,
+                &mut s.show_listeners,
+                tr("Показывать число слушателей в эфире"),
+            );
+            ui.add_enabled_ui(s.show_listeners, |ui| {
+                listener_positions(ui, p, &mut s.listener_position);
+                size_row(
+                    ui,
+                    p,
+                    tr("Размер счётчика"),
+                    &mut s.listener_size,
+                    LISTENER_SIZE,
+                    DEFAULT_LISTENER_SIZE,
+                );
+            });
+        });
+        heading(ui, tr("Счётчики в меню"));
+        group.show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing.y = 3.;
+            let counts = &mut self.lib.settings.menu_counts;
+            setting_switch(ui, p, &mut counts.enabled, tr("Показывать счётчики"));
+            ui.separator();
+            ui.add_enabled_ui(counts.enabled, |ui| {
+                ui.spacing_mut().item_spacing.x = 24.;
+                ui.columns(2, |cols| {
+                    for (state, glyph, label) in [
+                        (&mut counts.genres, i::DISC_3, tr("Жанры")),
+                        (&mut counts.countries, i::EARTH, tr("Страны")),
+                        (&mut counts.mixes, i::LIBRARY, tr("Подборки")),
+                    ] {
+                        switch_row(&mut cols[0], p, state, label, Some(glyph));
+                    }
+                    for (state, glyph, label) in [
+                        (&mut counts.favorites, i::HEART, tr("Избранное")),
+                        (&mut counts.history, i::HISTORY, tr("История")),
+                        (&mut counts.custom, i::RADIO_TOWER, tr("Мои станции")),
+                        (&mut counts.folders, i::FOLDER, tr("Папки")),
+                    ] {
+                        switch_row(&mut cols[1], p, state, label, Some(glyph));
+                    }
+                });
+            });
+        });
         heading(ui, tr("Воспроизведение"));
         group.show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 2.;
             let s = &mut self.lib.settings;
+            size_row(
+                ui,
+                p,
+                tr("Размер текста в плеере"),
+                &mut s.player_text_size,
+                PLAYER_TEXT_SIZE,
+                DEFAULT_PLAYER_TEXT_SIZE,
+            );
             for (state, label) in [
                 (
                     &mut s.autoplay,
@@ -697,53 +1208,20 @@ impl Radio {
                     tr("При закрытии оставлять радио в системном трее"),
                 ),
             ] {
-                let (row, response) =
-                    ui.allocate_exact_size(vec2(ui.available_width(), 38.), Sense::click());
-                let mut response = response
-                    .on_hover_cursor(CursorIcon::PointingHand)
-                    .on_hover_text(label);
-                if response.clicked() {
-                    *state = !*state;
-                    response.mark_changed();
-                }
-                response.widget_info(|| {
-                    WidgetInfo::selected(WidgetType::Checkbox, true, *state, label)
-                });
-                if response.hovered() || response.has_focus() {
-                    fill(ui, row, 10., p.tint);
-                }
-                text(
-                    ui,
-                    row.left_center() + vec2(6., 0.),
-                    label,
-                    15.,
-                    false,
-                    p.fg,
-                    row.width() - 77.,
-                );
-                let track =
-                    Rect::from_center_size(row.right_center() - vec2(29., 0.), vec2(44., 24.));
-                fill(
-                    ui,
-                    track,
-                    12.,
-                    if *state {
-                        p.accent
-                    } else {
-                        mix(p.card, p.dim, 0.35)
-                    },
-                );
-                let step = ui.ctx().animate_bool(response.id, *state);
-                ui.painter().circle_filled(
-                    track.center() + vec2(-10. + 20. * step, 0.),
-                    8.,
-                    if *state { p.ink } else { p.fg },
-                );
+                setting_switch(ui, p, state, label);
             }
         });
         heading(ui, tr("Медиатека"));
         group.show(ui, |ui| {
             ui.set_width(ui.available_width());
+            switch_row(
+                ui,
+                p,
+                &mut self.lib.settings.show_sidebar_queue,
+                tr("Кнопка очереди в боковом меню"),
+                Some(i::LIST_MUSIC),
+            );
+            ui.separator();
             ui.colored_label(
                 p.dim,
                 tr("Импорт из M3U, M3U8, PLS и JSON. Папки сохраняются в JSON."),
@@ -781,7 +1259,9 @@ impl Radio {
             fonts(ui.ctx());
             ui.ctx().request_repaint();
         }
-        if old != self.lib.settings {
+        if old.show_listeners != self.lib.settings.show_listeners {
+            self.listeners_changed()
+        } else if old != self.lib.settings {
             self.changed()
         }
         ui.min_rect().bottom()

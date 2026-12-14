@@ -38,6 +38,9 @@ pub struct Filters {
     pub language: String,
     pub bitrate_min: u32,
     pub bitrate_max: u32,
+    pub known_listeners: bool,
+    pub listeners_min: u32,
+    pub listeners_max: u32,
 }
 
 fn request_with(
@@ -570,6 +573,7 @@ mod tests {
             codec: "AAC+".into(),
             bitrate_min: 96,
             bitrate_max: 256,
+            ..Default::default()
         };
         let query = search_query(&filters, usize::MAX);
         let params: HashMap<_, _> = url::form_urlencoded::parse(query.as_bytes())
@@ -592,6 +596,22 @@ mod tests {
             assert_eq!(params[k], v);
         }
         assert!(search_query(&Filters::default(), 0).contains("order=clickcount&reverse=true"));
+    }
+
+    #[test]
+    fn live_listener_filters_are_local_and_do_not_change_pagination() {
+        let local = Filters {
+            order: "listeners".into(),
+            known_listeners: true,
+            listeners_min: 12,
+            listeners_max: 345,
+            ..Default::default()
+        };
+        assert_eq!(
+            search_query(&local, PAGE_SIZE),
+            search_query(&Filters::default(), PAGE_SIZE)
+        );
+        assert_eq!(parse_page(&[sample()], &local).0.len(), 1);
     }
 
     #[test]

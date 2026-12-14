@@ -44,12 +44,65 @@ pub struct Folder {
     pub id: String,
     pub name: String,
     pub ids: Vec<String>,
+    #[serde(skip_serializing_if = "crate::covers::Cover::is_plain")]
+    pub cover: crate::covers::Cover,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ListenerPosition {
+    BelowName,
+    AfterHeart,
+    #[default]
+    #[serde(other)]
+    BesideName,
+}
+
+pub const LISTENER_SIZE: std::ops::RangeInclusive<u8> = 10..=18;
+pub const PLAYER_TEXT_SIZE: std::ops::RangeInclusive<u8> = 12..=20;
+pub const DEFAULT_LISTENER_SIZE: u8 = 13;
+pub const DEFAULT_PLAYER_TEXT_SIZE: u8 = 15;
+
+/// The master switch preserves individual choices. Older profiles show all counts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct MenuCounts {
+    pub enabled: bool,
+    pub genres: bool,
+    pub countries: bool,
+    pub mixes: bool,
+    pub favorites: bool,
+    pub history: bool,
+    pub custom: bool,
+    pub folders: bool,
+}
+
+impl Default for MenuCounts {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            genres: true,
+            countries: true,
+            mixes: true,
+            favorites: true,
+            history: true,
+            custom: true,
+            folders: true,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
     pub language: String,
+    pub ui_scale: u16,
+    pub android_logo: bool,
+    pub menu_counts: MenuCounts,
+    pub show_sidebar_queue: bool,
+    pub station_grid: bool,
+    /// Zero selects an adaptive number of cards per row.
+    pub grid_columns: u8,
     pub volume: u8,
     pub theme: String,
     pub accent: String,
@@ -57,6 +110,10 @@ pub struct Settings {
     pub reconnect: bool,
     pub autoplay: bool,
     pub animate: bool,
+    pub show_listeners: bool,
+    pub listener_position: ListenerPosition,
+    pub listener_size: u8,
+    pub player_text_size: u8,
     pub eq: [f32; 6],
     pub scene: String,
     pub wave_mood: String,
@@ -71,6 +128,12 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             language: "ru".into(),
+            ui_scale: 100,
+            android_logo: true,
+            menu_counts: MenuCounts::default(),
+            show_sidebar_queue: true,
+            station_grid: false,
+            grid_columns: 0,
             volume: 65,
             theme: "dark".into(),
             accent: "#b29aff".into(),
@@ -78,6 +141,10 @@ impl Default for Settings {
             reconnect: true,
             autoplay: false,
             animate: true,
+            show_listeners: true,
+            listener_position: ListenerPosition::default(),
+            listener_size: DEFAULT_LISTENER_SIZE,
+            player_text_size: DEFAULT_PLAYER_TEXT_SIZE,
             eq: [0.; 6],
             scene: "wave".into(),
             wave_mood: "any".into(),
@@ -187,9 +254,38 @@ impl Station {
 }
 
 impl Settings {
+    /// Used only when portable mode creates a profile. Never seed the library
+    /// itself or replace an existing user's preferences on an upgrade.
+    pub(crate) fn portable_defaults() -> Self {
+        Self {
+            volume: 8,
+            scene: "city".into(),
+            accent: String::new(),
+            wave_hue: 310,
+            wave_saturation: 99,
+            grid_columns: 5,
+            menu_counts: MenuCounts {
+                enabled: false,
+                ..MenuCounts::default()
+            },
+            show_sidebar_queue: false,
+            ..Self::default()
+        }
+    }
+
     fn normalize(&mut self) {
         self.language = crate::i18n::language(&self.language).code.to_owned();
+        self.ui_scale = crate::zoom::normalize(self.ui_scale);
+        if !(2..=8).contains(&self.grid_columns) {
+            self.grid_columns = 0;
+        }
         self.volume = self.volume.min(100);
+        self.listener_size = self
+            .listener_size
+            .clamp(*LISTENER_SIZE.start(), *LISTENER_SIZE.end());
+        self.player_text_size = self
+            .player_text_size
+            .clamp(*PLAYER_TEXT_SIZE.start(), *PLAYER_TEXT_SIZE.end());
         self.wave_hue = self.wave_hue.min(360);
         self.wave_saturation = self.wave_saturation.clamp(50, 160);
         if !matches!(self.wave_interval, 0 | 5 | 15 | 30 | 60) {
@@ -328,7 +424,10 @@ impl Library {
             &old
         } else {
             // Report read-only locations immediately on the first portable launch.
-            let lib = Self::default();
+            let lib = Self {
+                settings: Settings::portable_defaults(),
+                ..Self::default()
+            };
             lib.save_to(profile)?;
             return Ok(lib);
         };
@@ -442,6 +541,7 @@ impl Library {
                         id: Uuid::new_v4().to_string(),
                         name: f.name,
                         ids: vec![],
+                        cover: Default::default(),
                     });
                     self.folders.len() - 1
                 });
@@ -469,6 +569,35 @@ mod tests {
         settings.normalize();
         assert_eq!(settings.language, "ru");
         assert_eq!(settings.volume, 33);
+    }
+    #[test]
+    fn player_settings_keep_their_values_and_load_old_profiles() {
+        let old: Settings = serde_json::from_str(r#"{"volume":51}"#).unwrap();
+        assert_eq!(old.listener_position, ListenerPosition::BesideName);
+        assert_eq!((old.listener_size, old.player_text_size), (13, 15));
+        for position in [
+            ListenerPosition::BesideName,
+            ListenerPosition::BelowName,
+            ListenerPosition::AfterHeart,
+        ] {
+            let custom = Settings {
+                listener_position: position,
+                listener_size: 11,
+                player_text_size: 19,
+                show_listeners: false,
+                ..Settings::default()
+            };
+            let json = serde_json::to_string(&custom).unwrap();
+            let restored: Settings = serde_json::from_str(&json).unwrap();
+            assert_eq!(custom, restored);
+        }
+        let mut bad: Settings = serde_json::from_str(
+            r#"{"listenerPosition":"custom","listenerSize":255,"playerTextSize":0}"#,
+        )
+        .unwrap();
+        bad.normalize();
+        assert_eq!(bad.listener_position, ListenerPosition::BesideName);
+        assert_eq!((bad.listener_size, bad.player_text_size), (18, 12));
     }
     #[test]
     fn addresses_allow_web_streams_only() {
@@ -514,6 +643,7 @@ mod tests {
                 id: "f".into(),
                 name: "Архив".into(),
                 ids: vec![historical.id.clone()],
+                cover: Default::default(),
             }],
             ..Default::default()
         };
@@ -591,8 +721,30 @@ mod tests {
         fs::write(&marker, "").unwrap();
         let portable = Profile::detect(&exe, || panic!("portable must not query APPDATA")).unwrap();
         let mut library = Library::load_from(&portable).unwrap();
-        assert_eq!(library, Library::default());
+        assert_eq!(library.settings.volume, 8);
+        assert_eq!(library.settings.scene, "city");
+        assert!(library.settings.accent.is_empty());
+        assert_eq!(
+            (library.settings.wave_hue, library.settings.wave_saturation),
+            (310, 99)
+        );
+        assert_eq!(library.settings.grid_columns, 5);
+        assert!(!library.settings.station_grid);
+        assert!(!library.settings.menu_counts.enabled);
+        assert!(!library.settings.show_sidebar_queue);
+        assert!(library.settings.show_listeners && library.settings.android_logo);
+        assert!(!library.settings.autoplay);
+        assert_eq!(
+            library,
+            Library {
+                settings: Settings::portable_defaults(),
+                ..Library::default()
+            }
+        );
+        assert_eq!(Library::load_from(&portable).unwrap(), library);
         assert!(folder.join("Data/library.json").is_file());
+        library.settings.menu_counts.enabled = true;
+        library.settings.show_sidebar_queue = true;
         library.settings.volume = 87;
         library.settings.language = "de".into();
         library.favorites.push(Station {

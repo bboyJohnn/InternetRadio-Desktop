@@ -1,9 +1,11 @@
 pub const NAME: &str = "Internet Radio";
 mod app;
 mod art;
+mod audience;
 mod audio;
 mod catalog;
 mod chrome;
+mod covers;
 mod desktop;
 mod dialogs;
 mod feed;
@@ -12,6 +14,7 @@ mod i18n;
 mod icons;
 #[cfg(test)]
 mod interaction;
+mod layout;
 mod manage;
 mod model;
 mod paint;
@@ -20,6 +23,7 @@ mod playlists;
 mod recommend;
 #[cfg(test)]
 mod snapshot;
+mod zoom;
 
 use eframe::egui;
 pub fn run() -> eframe::Result<()> {

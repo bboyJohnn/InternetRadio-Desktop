@@ -2,7 +2,7 @@ use crate::i18n::{msg, tr};
 use crate::{
     app::{Dialog, Page, Radio},
     icons as i,
-    model::Station,
+    model::{ListenerPosition, Station},
     paint::*,
     player::Phase,
 };
@@ -11,6 +11,22 @@ use std::time::{Duration, Instant};
 
 pub(crate) const PROJECT_URL: &str = "https://github.com/bboyJohnn/InternetRadio-Desktop";
 pub(crate) const SUPPORT_URL: &str = "https://dalink.to/bboy_johnnlii";
+
+/// Reuse the bundled Android launcher artwork for the header and both previews.
+pub(crate) fn header_mark(art: &mut crate::art::Art, ui: &Ui, mark: Rect, android: bool) {
+    let radius = mark.width() * 0.31;
+    if !android || !art.image(ui, "icon.png", mark, radius) {
+        fill(ui, mark, radius, fade(WHITE, 0.16));
+        icon(
+            ui,
+            mark.center(),
+            i::RADIO,
+            mark.width() * (24. / 42.),
+            WHITE,
+        );
+    }
+    border(ui, mark, radius, fade(WHITE, 0.3));
+}
 
 // Keep external links outside the scrolling station list. Only an explicit
 // activation hands the constant URL to the default browser.
@@ -151,19 +167,12 @@ impl Radio {
         if self.mini {
             self.maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
             if !self.maximized {
-                self.normal_size = ctx.screen_rect().size()
+                self.normal_size = ctx.screen_rect().size() * ctx.zoom_factor()
             }
             ctx.send_viewport_cmd(V::Maximized(false));
-            ctx.send_viewport_cmd(V::MinInnerSize(vec2(420., 94.)));
-            ctx.send_viewport_cmd(V::InnerSize(vec2(460., 104.)));
             ctx.send_viewport_cmd(V::WindowLevel(WindowLevel::AlwaysOnTop));
         } else {
             ctx.send_viewport_cmd(V::WindowLevel(WindowLevel::Normal));
-            ctx.send_viewport_cmd(V::MinInnerSize(vec2(860., 590.)));
-            ctx.send_viewport_cmd(V::InnerSize(self.normal_size));
-            if self.maximized {
-                ctx.send_viewport_cmd(V::Maximized(true))
-            }
         }
     }
     pub fn mini_ui(&mut self, ui: &mut Ui, a: Rect) {
@@ -173,7 +182,21 @@ impl Radio {
         drag(ui, a, false);
         let s = self.player.current.clone();
         self.logo(ui, &s, r(14., 17., 68., 68.), 11.);
-        text(ui, pos2(96., 25.), &s.name, 16., true, p.fg, w - 194.);
+        let counter = if self.lib.settings.show_listeners && self.player.active() {
+            let reading = self.audience.reading(&s, true);
+            listener_badge(ui, ListenerBadge::Right(pos2(w - 82., 23.)), reading, p)
+        } else {
+            0.
+        };
+        text(
+            ui,
+            pos2(96., 25.),
+            &s.name,
+            16.,
+            true,
+            p.fg,
+            w - 182. - counter,
+        );
         text(
             ui,
             pos2(96., 47.),
@@ -279,10 +302,9 @@ impl Radio {
         let k = wide(w + a.left());
         let glass = fade(WHITE, 0.16);
         let edge = fade(WHITE, 0.3);
-        let mark = square(pos2(59., y), 42.);
-        fill(ui, mark, 13., glass);
-        border(ui, mark, 13., edge);
-        icon(ui, mark.center(), i::RADIO, 24., WHITE);
+        let android = self.lib.settings.android_logo;
+        let mark = square(pos2(59., y), if android { 46. } else { 42. });
+        header_mark(&mut self.art, ui, mark, android);
         text(
             ui,
             pos2(94., y - 11.),
@@ -493,6 +515,12 @@ impl Radio {
             add_station.top() - a.top() - 17.,
         )
         .round_ui();
+        // Seven links, two group headings and the first folder. Compress these
+        // rows slightly before scrolling, without moving the fixed footer.
+        let rows = 8. + 2. * (0.42 + 0.93);
+        let h = (list.height() / rows).clamp(37., h);
+        let counts = self.lib.settings.menu_counts;
+        let badge = |shown: bool, total| if counts.enabled && shown { total } else { 0 };
         let mut child = ui.new_child(UiBuilder::new().id_salt("menu").max_rect(list));
         child.set_clip_rect(list);
         ScrollArea::vertical()
@@ -500,14 +528,44 @@ impl Radio {
             .auto_shrink([false, false])
             .show(&mut child, |ui| {
                 let mut y = ui.max_rect().top();
-                for (j, (page, n, t)) in [
-                    (Page::Home, i::HOUSE, tr("Главная")),
-                    (Page::Genres, i::DISC_3, tr("Жанры")),
-                    (Page::World, i::EARTH, tr("Страны")),
-                    (Page::Mixes, i::LIBRARY, tr("Подборки")),
-                    (Page::Favorites, i::HEART, tr("Избранное")),
-                    (Page::History, i::HISTORY, tr("История")),
-                    (Page::Custom, i::RADIO_TOWER, tr("Мои станции")),
+                for (j, (page, n, t, count)) in [
+                    (Page::Home, i::HOUSE, tr("Главная"), 0),
+                    (
+                        Page::Genres,
+                        i::DISC_3,
+                        tr("Жанры"),
+                        badge(counts.genres, crate::feed::GENRES.len()),
+                    ),
+                    (
+                        Page::World,
+                        i::EARTH,
+                        tr("Страны"),
+                        badge(counts.countries, self.countries.len()),
+                    ),
+                    (
+                        Page::Mixes,
+                        i::LIBRARY,
+                        tr("Подборки"),
+                        badge(counts.mixes, self.picks.collections.len()),
+                    ),
+                    (
+                        Page::Favorites,
+                        i::HEART,
+                        tr("Избранное"),
+                        badge(counts.favorites, self.lib.favorites.len()),
+                    ),
+                    (
+                        Page::History,
+                        i::HISTORY,
+                        tr("История"),
+                        badge(counts.history, self.lib.history.len()),
+                    ),
+                    (
+                        Page::Custom,
+                        i::RADIO_TOWER,
+                        tr("Мои станции"),
+                        badge(counts.custom, self.lib.custom.len()),
+                    ),
                 ]
                 .into_iter()
                 .enumerate()
@@ -523,9 +581,31 @@ impl Radio {
                             p.dim,
                             w,
                         );
+                        if self.lib.settings.show_sidebar_queue
+                            && ib(
+                                ui,
+                                pos2(x + w - 22., y + h * 0.45),
+                                i::LIST_MUSIC,
+                                tr("Очередь"),
+                                if self.page == Page::Queue {
+                                    p.accent
+                                } else {
+                                    p.dim
+                                },
+                                29.,
+                            )
+                        {
+                            self.toggle_page(Page::Queue);
+                        }
                         y += h * 0.93;
                     }
-                    if self.nav_item(ui, r(x, y, w, h - 3.), n, t, page == self.page, false) {
+                    if self.nav_item(
+                        ui,
+                        r(x, y, w, h - 3.),
+                        (n, t, count),
+                        page == self.page,
+                        false,
+                    ) {
                         self.go(page)
                     }
                     y += h;
@@ -555,19 +635,35 @@ impl Radio {
                     && self.nav_item(
                         ui,
                         r(x, y, w, h - 3.),
-                        i::FOLDER_PLUS,
-                        tr("Создать папку"),
+                        (i::FOLDER_PLUS, tr("Создать папку"), 0),
                         false,
                         false,
                     )
                 {
                     self.add_folder()
                 }
-                for folder in self.lib.folders.clone() {
-                    let page = Page::Folder(folder.id.clone());
+                for index in 0..self.lib.folders.len() {
+                    let folder = &self.lib.folders[index];
+                    let active = matches!(&self.page, Page::Folder(id) if *id == folder.id);
                     let area = r(x, y, w, h - 3.);
-                    if self.nav_item(ui, area, i::FOLDER, &folder.name, page == self.page, false) {
-                        self.go(page)
+                    let clicked = self.nav_item(
+                        ui,
+                        area,
+                        (
+                            i::FOLDER,
+                            &folder.name,
+                            badge(counts.folders, folder.ids.len()),
+                        ),
+                        active,
+                        false,
+                    );
+                    if !folder.cover.is_plain() {
+                        let slot = remap_clamp(w, 162.0..=200.0, 36.0..=49.0);
+                        let at = area.left_center() + vec2(slot * 0.5, 0.);
+                        self.art.cover(ui, &folder.cover, square(at, 27.), 7.);
+                    }
+                    if clicked {
+                        self.go(Page::Folder(folder.id.clone()))
                     }
                     if ui.rect_contains_pointer(area)
                         && DragAndDrop::has_payload_of_type::<Station>(ui.ctx())
@@ -578,15 +674,13 @@ impl Radio {
                                 if !self.liked(&s) {
                                     self.lib.favorites.insert(0, (*s).clone())
                                 }
-                                if let Some(dest) =
-                                    self.lib.folders.iter_mut().find(|f| f.id == folder.id)
-                                {
-                                    if !dest.ids.contains(&s.id) {
-                                        dest.ids.push(s.id.clone())
-                                    }
+                                let dest = &mut self.lib.folders[index];
+                                if !dest.ids.contains(&s.id) {
+                                    dest.ids.push(s.id.clone())
                                 }
+                                let message = msg("Станция в папке «{}»", &[&dest.name]);
                                 self.changed();
-                                self.say(msg("Станция в папке «{}»", &[&folder.name]));
+                                self.say(message);
                             }
                         }
                     }
@@ -596,8 +690,7 @@ impl Radio {
         if self.nav_item(
             ui,
             add_station,
-            i::CIRCLE_PLUS,
-            tr("Добавить станцию"),
+            (i::CIRCLE_PLUS, tr("Добавить станцию"), 0),
             false,
             true,
         ) {
@@ -607,15 +700,21 @@ impl Radio {
         if self.nav_item(
             ui,
             settings,
-            i::SETTINGS,
-            tr("Настройки"),
+            (i::SETTINGS, tr("Настройки"), 0),
             self.page == Page::Settings,
             false,
         ) {
             self.go(Page::Settings)
         }
     }
-    fn nav_item(&self, ui: &mut Ui, a: Rect, n: &str, t: &str, active: bool, action: bool) -> bool {
+    fn nav_item(
+        &self,
+        ui: &mut Ui,
+        a: Rect,
+        (n, t, count): (&str, &str, usize),
+        active: bool,
+        action: bool,
+    ) -> bool {
         let p = self.p;
         let resp = target(ui, a, "");
         let y = a.center().y;
@@ -632,15 +731,21 @@ impl Radio {
         let k = remap_clamp(a.width(), 162.0..=200.0, 0.0..=1.0);
         let gap = lerp(36.0..=49.0, k);
         icon(ui, pos2(a.left() + gap / 2., y), n, 18., fg);
-        text(
-            ui,
-            pos2(a.left() + gap, y),
-            t,
-            (26.0 + 3.0 * k).round() * 0.5,
-            active,
-            fg,
-            a.width() - gap - 3.,
-        );
+        let size = (26.0 + 3.0 * k).round() * 0.5;
+        let label = single_line(ui, t, font(size, active), fg, a.width() - gap - 3.);
+        let label_end = a.left() + gap + label.size().x;
+        ui.painter()
+            .galley(pos2(a.left() + gap, y - label.size().y * 0.5), label, fg);
+        // Long localized titles keep the entire row when the count would crowd them.
+        if count > 0 {
+            let value = count.to_string();
+            let width = 16. + 7. * value.len() as f32;
+            let badge = r(a.right() - width - 9., y - 10., width, 20.);
+            if badge.left() >= label_end + 9. {
+                fill(ui, badge, 10., fade(fg, 0.10));
+                center(ui, badge.center(), &value, 12., true, fg);
+            }
+        }
         resp.clicked()
     }
     pub fn heart(&mut self, ui: &mut Ui, s: &Station, at: Pos2, w: f32) {
@@ -675,40 +780,107 @@ impl Radio {
         let s = self.player.current.clone();
         let size = lerp(48.0..=57.0, k);
         let x = gap + size + 13.;
-        let end = (w * 0.5 - lerp(130.0..=176.0, k)).min(x + 222.);
+        let settings = &self.lib.settings;
+        let name_size = f32::from(settings.player_text_size);
+        let mut counter_size = f32::from(settings.listener_size);
+        let position = settings.listener_position;
+        let reading = (settings.show_listeners && self.player.active())
+            .then(|| self.audience.reading(&s, true));
+        let shuffle_gap = lerp(92.0..=112.0, k);
+        let edge = w * 0.5 - shuffle_gap - 26.;
+        let badge_width = reading.map_or(0., |r| {
+            let mut width = player_badge_width(ui, r, counter_size);
+            while width > edge - x - 94. && counter_size > 9. {
+                counter_size -= 1.;
+                width = player_badge_width(ui, r, counter_size);
+            }
+            width
+        });
+        let gap_to_badge = 8.;
+        let reserve = if reading.is_some() {
+            badge_width + gap_to_badge
+        } else {
+            0.
+        };
+        // Work from the shuffle button back to the cover. The favourite button
+        // always owns a full 34-point hit area, even with a ten-digit count.
+        let extra = if position == ListenerPosition::AfterHeart {
+            reserve
+        } else {
+            0.
+        };
+        let preferred = x
+            + 214.
+            + (name_size - 15.).max(0.) * 9.
+            + if reading.is_some() && position == ListenerPosition::BesideName {
+                82.
+            } else {
+                0.
+            };
+        let heart_x = preferred.min(edge - 17. - extra);
+        let available = heart_x - 23. - x;
+        let name_limit = match position {
+            ListenerPosition::BesideName => available - reserve,
+            _ => available,
+        };
+        let offset = (name_size * 0.72).max(12.).max(
+            if reading.is_some() && position != ListenerPosition::AfterHeart {
+                (name_size * 0.65 + counter_size * (11. / 13.) + 3.) / 2.
+            } else {
+                0.
+            },
+        );
+        let title = single_line(ui, &s.name, font(name_size, true), p.fg, name_limit);
+        let title_width = title.size().x.min(name_limit);
         let label = target(
             ui,
-            r(gap, a.top() + 6., end - gap - 28., a.height() - 12.),
-            if self.player.error.is_empty() {
-                tr("Открыть плеер")
-            } else {
+            r(gap, a.top() + 6., heart_x - gap - 18., a.height() - 12.),
+            if !self.player.error.is_empty() {
                 &self.player.error
+            } else if title.elided {
+                &s.name
+            } else {
+                tr("Открыть плеер")
             },
         );
         self.logo(ui, &s, square(pos2(gap + size / 2., y), size), 12.);
+        ui.painter()
+            .with_clip_rect(r(x, a.top(), name_limit, a.height()))
+            .galley(pos2(x, y - offset - title.size().y / 2.), title, p.fg);
+        let mut subtitle = pos2(x, y + offset);
+        if let Some(reading) = reading {
+            let left = match position {
+                ListenerPosition::BesideName => pos2(x + title_width + gap_to_badge, y - offset),
+                ListenerPosition::BelowName => subtitle,
+                ListenerPosition::AfterHeart => pos2(heart_x + 17. + gap_to_badge, y),
+            };
+            listener_badge(
+                ui,
+                ListenerBadge::Player {
+                    left,
+                    size: counter_size,
+                },
+                reading,
+                p,
+            );
+            if position == ListenerPosition::BelowName {
+                subtitle.x += reserve;
+            }
+        }
         text(
             ui,
-            pos2(x, y - 12.),
-            &s.name,
-            15.,
-            true,
-            p.fg,
-            end - x - 30.,
-        );
-        text(
-            ui,
-            pos2(x, y + 12.),
+            subtitle,
             self.player.status(),
-            12.5,
+            name_size - 2.5,
             false,
             if self.player.phase == Phase::Failed {
                 hex(0xf58383)
             } else {
                 p.dim
             },
-            end - x - 30.,
+            heart_x - 23. - subtitle.x,
         );
-        self.heart(ui, &s, pos2(end - 8., y), 34.);
+        self.heart(ui, &s, pos2(heart_x, y), 34.);
         if label.clicked() {
             self.toggle_page(Page::Playing)
         }
@@ -716,7 +888,7 @@ impl Radio {
             self.station_menu(&s)
         }
         let c = a.center();
-        let gap = lerp(92.0..=112.0, k);
+        let gap = shuffle_gap;
         self.controls(ui, c, lerp(45.0..=53.0, k));
         if ib(
             ui,
@@ -889,7 +1061,7 @@ impl Radio {
         if let Some(pos) = resp.interact_pointer_pos() {
             self.volume(((pos.x - x) / w * 100.).round() as i32)
         }
-        if resp.hovered() {
+        if resp.hovered() && !ui.input(|i| i.modifiers.ctrl) {
             let delta = ui.input(|i| i.raw_scroll_delta.y.signum());
             if ui.input(|i| i.raw_scroll_delta.y != 0.) {
                 self.volume(self.lib.settings.volume as i32 + delta as i32 * 3)

@@ -9,7 +9,12 @@ sidebar) and use the first drop-down to select English or another language.
 The change applies immediately. Some scripts need Windows language fonts.
 
 On the home screen, the white play button starts My Wave. The palette button
-in the header changes the theme and wave colors.
+in the header changes the theme, logo and wave colors. Use Ctrl and the
+mouse wheel to zoom, Ctrl+0 to reset. Search results can be a list or a grid.
+
+On first launch the player starts with an empty library, the dark Tokyo
+scene, volume at 8% and autoplay off. You can turn sidebar counts and the
+library queue shortcut back on in Settings. Existing profiles are preserved.
 
 Keep portable.flag next to InternetRadio.exe. Your favorites, history and
 settings are saved in Data\library.json. Close the app, including the tray

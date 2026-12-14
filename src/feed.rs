@@ -8,7 +8,7 @@ use crate::{
 };
 use eframe::egui::*;
 
-pub const GENRES: [(&str, &str, &str); 20] = [
+pub const GENRES: [(&str, &str, &str); 100] = [
     ("rock", "Рок", "rock"),
     ("pop", "Поп", "pop"),
     ("electronic", "Электроника", "electronic"),
@@ -29,16 +29,98 @@ pub const GENRES: [(&str, &str, &str); 20] = [
     ("news", "Новости", "news"),
     ("soundtrack", "Саундтреки", "soundtrack"),
     ("anime", "Аниме", "anime"),
+    ("hits", "Хиты", "pop"),
+    ("top 40", "Топ-40", "dance"),
+    ("adult contemporary", "Поп для взрослых", "lounge"),
+    ("classic hits", "Вечные хиты", "rock"),
+    ("oldies", "Старые хиты", "jazz"),
+    ("retro", "Ретро", "eighties"),
+    ("60s", "60-е", "blues"),
+    ("70s", "70-е", "rock"),
+    ("90s", "90-е", "dance"),
+    ("2000s", "2000-е", "pop"),
+    ("classic rock", "Классический рок", "rock"),
+    ("hard rock", "Хард-рок", "metal"),
+    ("alternative rock", "Альт-рок", "rock"),
+    ("indie rock", "Инди-рок", "lofi"),
+    ("pop rock", "Поп-рок", "pop"),
+    ("soft rock", "Софт-рок", "chillout"),
+    ("punk rock", "Панк-рок", "metal"),
+    ("russian rock", "Русский рок", "blues"),
+    ("indie", "Инди", "lofi"),
+    ("alternative", "Альтернатива", "electronic"),
+    ("house", "Хаус", "dance"),
+    ("deep house", "Дип-хаус", "ambient"),
+    ("techno", "Техно", "electronic"),
+    ("melodic techno", "Мелодик-техно", "game"),
+    ("trance", "Транс", "soundtrack"),
+    ("edm", "EDM", "electronic"),
+    ("electro", "Электро", "dance"),
+    ("synthwave", "Синтвейв", "eighties"),
+    ("eurodance", "Евродэнс", "pop"),
+    ("hardstyle", "Хардстайл", "metal"),
+    ("drum and bass", "Драм-н-бейс", "game"),
+    ("jungle", "Джангл", "reggae"),
+    ("garage", "Гэридж", "electronic"),
+    ("trap", "Трэп", "dance"),
+    ("rap", "Рэп", "hiphop"),
+    ("disco", "Диско", "eighties"),
+    ("italo disco", "Итало-диско", "pop"),
+    ("italo dance", "Итало-дэнс", "dance"),
+    ("progressive", "Прогрессив", "ambient"),
+    ("mashup", "Мэшапы", "electronic"),
+    ("funk", "Фанк", "hiphop"),
+    ("soul", "Соул", "blues"),
+    ("swing", "Свинг", "jazz"),
+    ("smooth jazz", "Смуз-джаз", "lounge"),
+    ("instrumental", "Инструментал", "classical"),
+    ("downtempo", "Даунтемпо", "lofi"),
+    ("easy listening", "Лёгкая музыка", "lounge"),
+    ("relax", "Релакс", "chillout"),
+    ("meditation", "Медитация", "classical"),
+    ("sleep", "Сон", "lofi"),
+    ("russian pop", "Русский поп", "pop"),
+    ("chanson", "Шансон", "blues"),
+    ("folk", "Фолк", "country"),
+    ("world music", "Музыка мира", "reggae"),
+    ("middle eastern music", "Ближний Восток", "soundtrack"),
+    ("k-pop", "K-Pop", "anime"),
+    ("j-pop", "J-Pop", "game"),
+    ("bollywood", "Болливуд", "soundtrack"),
+    ("anime openings", "Аниме-опенинги", "anime"),
+    ("culture", "Культура", "classical"),
+    ("latin", "Латино", "dance"),
+    ("pop latino", "Латино-поп", "pop"),
+    ("reggaeton", "Реггетон", "hiphop"),
+    ("samba", "Самба", "jazz"),
+    ("sertanejo", "Сертанежу", "country"),
+    ("ska", "Ска", "rock"),
+    ("roots reggae", "Рутс-регги", "reggae"),
+    ("rocksteady", "Рокстеди", "blues"),
+    ("old skool", "Олдскул", "eighties"),
+    ("eclectic", "Эклектика", "lounge"),
+    ("psychedelic", "Психоделика", "rock"),
+    ("experimental", "Экспериментал", "electronic"),
+    ("space music", "Космическая музыка", "ambient"),
+    ("choral", "Хоровая музыка", "classical"),
+    ("musical", "Мюзиклы", "soundtrack"),
+    ("christian", "Христианская", "classical"),
+    ("christmas", "Рождество", "chillout"),
+    ("audiobooks", "Аудиокниги", "lofi"),
+    ("comedy", "Юмор", "dance"),
+    ("talk", "Разговорное", "news"),
 ];
+mod mixes;
+
 const MOODS: [(&str, &str, &str); 8] = [
     ("relax", "Отдых", "chillout"),
-    ("party", "Вечеринка", "dance"),
+    ("dance", "Вечеринка", "dance"),
     ("meditation", "Медитация", "ambient"),
-    ("workout", "Тренировка", "electronic"),
-    ("romantic", "Романтика", "lounge"),
+    ("electronic", "Тренировка", "electronic"),
+    ("smooth jazz", "Романтика", "lounge"),
     ("sleep", "Перед сном", "lofi"),
     ("instrumental", "Для работы", "classical"),
-    ("chill", "Лёгкое утро", "reggae"),
+    ("chillout", "Лёгкое утро", "reggae"),
 ];
 const COLORS: [u32; 8] = [
     0x7560cf, 0xbd534b, 0x259c95, 0xb3367b, 0xe68c43, 0x325dc1, 0x844c8c, 0x2a8799,
@@ -53,6 +135,39 @@ fn station_target(ui: &mut Ui, a: Rect, s: &Station) -> Response {
     }
     response
 }
+fn search_box(ui: &mut Ui, area: Rect, value: &mut String, hint: &str, p: Palette) {
+    let field = ui.put(
+        area,
+        TextEdit::singleline(value)
+            .hint_text(RichText::new(hint).color(p.dim))
+            .text_color(p.fg)
+            .margin(Margin::symmetric(38, 7))
+            .vertical_align(Align::Center)
+            .desired_width(area.width())
+            .char_limit(160),
+    );
+    icon(
+        ui,
+        area.left_center() + vec2(19., 0.),
+        i::SEARCH,
+        17.,
+        p.dim,
+    );
+    if !value.is_empty()
+        && ib(
+            ui,
+            area.right_center() - vec2(19., 0.),
+            i::X,
+            tr("Очистить"),
+            p.dim,
+            28.,
+        )
+    {
+        value.clear();
+        field.request_focus();
+    }
+}
+
 fn matches_term(s: &Station, q: &str) -> bool {
     s.name.to_lowercase().contains(q)
         || country(s).to_lowercase().contains(q)
@@ -73,24 +188,23 @@ fn genre(s: &Station) -> String {
 }
 
 fn genre_key(s: &Station) -> Option<&'static str> {
-    for tag in &s.tags {
-        if let Some((_, name, _)) = GENRES.iter().find(|g| g.0.eq_ignore_ascii_case(tag)) {
-            return Some(*name);
-        }
-        if let Some(v) = match tag.as_str() {
-            "hits" | "top 40" => Some("Хиты"),
-            "retro" | "oldies" => Some("Ретро"),
-            "relax" => Some("Релакс"),
-            "90s" => Some("90-е"),
-            "house" => Some("Хаус"),
-            "indie" => Some("Инди"),
-            "techno" => Some("Техно"),
-            _ => None,
-        } {
-            return Some(v);
-        }
-    }
-    None
+    s.tags.iter().find_map(|tag| {
+        let tag = match tag.trim() {
+            "hip-hop" | "hiphop" => "hip hop",
+            "lo-fi" | "lo fi" => "lofi",
+            "chill-out" | "chill out" => "chillout",
+            "drum & bass" | "drum'n'bass" | "dnb" => "drum and bass",
+            "kpop" | "korean pop" => "k-pop",
+            "jpop" | "japanese pop" => "j-pop",
+            "old school" => "old skool",
+            "latino" | "latin music" => "latin",
+            "talk radio" => "talk",
+            tag => tag,
+        };
+        GENRES
+            .iter()
+            .find_map(|&(id, name, _)| id.eq_ignore_ascii_case(tag).then_some(name))
+    })
 }
 fn info(s: &Station) -> String {
     let mut list = vec![country(s)];
@@ -197,74 +311,104 @@ impl Radio {
             Page::Folder(_) | Page::History | Page::Custom | Page::Queue | Page::Search(..) => 196.,
             _ => 8.,
         };
-        text(ui, pos2(x, y), name, 32., true, p.fg, w - reserve);
-        let tools = r(x + w - 175., y - 17., 175., 36.);
+        let with_view = matches!(page, Page::Search(..) | Page::Queue);
+        let action_width = if w < 760. && matches!(page, Page::Search(..)) {
+            128.
+        } else {
+            175.
+        };
+        let row_width = self.view_width() + action_width + 30.;
+        let compact = with_view && w - row_width < 275.;
+        let available = if with_view {
+            if compact {
+                w
+            } else {
+                w - row_width
+            }
+        } else {
+            w - reserve
+        };
+        let mut title_x = x;
+        let mut edit_cover = false;
+        if let Page::Folder(id) = &page {
+            if let Some(folder) = self.lib.folders.iter().find(|f| f.id == *id) {
+                let area = square(pos2(x + 27., y), 54.);
+                let edit = target(ui, area, tr("Обложка папки"));
+                if !self.art.cover(ui, &folder.cover, area, 12.) {
+                    fill(ui, area, 12., p.tint);
+                    icon(ui, area.center(), i::FOLDER, 26., p.accent);
+                }
+                title_x += 68.;
+                if edit.hovered() {
+                    border(ui, area, 12., p.accent);
+                }
+                if edit.clicked() {
+                    self.folder_id = id.clone();
+                    self.folder_name = folder.name.clone();
+                    edit_cover = true;
+                }
+            }
+        }
+        let title_width = available - (title_x - x);
+        let full_width = ui
+            .painter()
+            .layout_no_wrap(name.into(), font(32., true), p.fg)
+            .size()
+            .x;
+        let size = (32. * (title_width - 4.) / full_width.max(1.))
+            .clamp(23., 32.)
+            .floor();
+        text(ui, pos2(title_x, y), name, size, true, p.fg, title_width);
+        if edit_cover {
+            self.popup(Dialog::Folder);
+        }
+        if compact {
+            y += 48.;
+        }
+        let tools = r(x + w - action_width, y - 17., action_width, 36.);
+        if with_view {
+            self.view_switch(ui, tools.left_center() - vec2(12., 0.), w);
+        }
         y += 45.;
         match page {
-            Page::Genres => self.tiles(ui, x, y, w, &GENRES, 5),
-            Page::Mixes => {
-                y = self.tiles(ui, x, y, w, &MOODS, 4);
-                text(
-                    ui,
-                    pos2(x, y + 15.),
-                    tr("Хиты десятилетий"),
-                    22.,
-                    true,
-                    p.fg,
-                    w,
-                );
-                y += 48.;
-                let cw = (w + 12.) / 6.;
-                for (j, decade) in ["60", "70", "80", "90", "2000", "2010"].iter().enumerate() {
-                    let tile = r(x + j as f32 * cw, y, cw - 12., 80.);
-                    let resp = target(ui, tile, "");
-                    fill(
+            Page::Genres => {
+                let input = r(x, y, w.min(450.), 38.);
+                search_box(ui, input, &mut self.list_query, tr("Найти жанр"), p);
+                let q = self.list_query.trim().to_lowercase();
+                let selected: Vec<_> = GENRES
+                    .iter()
+                    .copied()
+                    .filter(|(tag, label, _)| {
+                        q.is_empty()
+                            || tag.contains(&q)
+                            || crate::i18n::native(label).to_lowercase().contains(&q)
+                    })
+                    .collect();
+                y += 56.;
+                if selected.is_empty() {
+                    text(
                         ui,
-                        tile,
-                        14.,
-                        mix(
-                            hex(COLORS[j]),
-                            hex(0x160d39),
-                            if resp.hovered() { 0.13 } else { 0.36 },
-                        ),
+                        pos2(x, y + 24.),
+                        tr("В этом списке совпадений нет"),
+                        16.,
+                        false,
+                        p.dim,
+                        w,
                     );
-                    let label = msg("{}-е", &[&decade]);
-                    center(
-                        ui,
-                        tile.center(),
-                        &label,
-                        fluid_font(cw, 108.0..=150.0, 21.0..=27.0),
-                        true,
-                        WHITE,
-                    );
-                    if resp.clicked() {
-                        self.go(Page::Search(
-                            Filters {
-                                tag: format!("{decade}s"),
-                                ..Default::default()
-                            },
-                            String::new(),
-                        ))
-                    }
+                    return y + 60.;
                 }
-                y += 108.;
-                y = self.shelf(ui, x, y, w, tr("По всему миру"), &self.picks.world.clone());
-                y = self.shelf(ui, x, y, w, tr("Золотые хиты"), &self.picks.vintage.clone());
-                self.shelf(
-                    ui,
-                    x,
-                    y,
-                    w,
-                    tr("Новые открытия"),
-                    &self.picks.discoveries.clone(),
-                )
+                let cols = ((w + 14.) / 184.).floor().clamp(3., 7.) as usize;
+                self.tiles(ui, x, y, w, &selected, cols)
             }
+            Page::Mixes => self.mixes(ui, x, y, w),
             Page::World => self.world(ui, x, y, w),
             Page::Settings => self.settings(ui, x, y, w),
             Page::Playing => self.expanded(ui, x, y, w),
             _ => {
+                let mut pending = false;
+                let mut by_listeners = false;
                 let mut items = match &page {
-                    Page::Search(_, _) => {
+                    Page::Search(filters, _) => {
                         if button(
                             ui,
                             tools,
@@ -309,7 +453,73 @@ impl Radio {
                             }
                             y += 40.;
                         }
-                        self.matches.clone()
+                        if self.lib.settings.show_listeners && filters.needs_listeners() {
+                            if self.loading && !self.more {
+                                return y;
+                            }
+                            let result = self.audience.filter(filters, &self.matches);
+                            pending = result.checked < self.matches.len();
+                            by_listeners = !self.matches.is_empty();
+                            let range = match (filters.listeners_min, filters.listeners_max) {
+                                (0, 0) if filters.known_listeners => {
+                                    tr("Только с данными").to_owned()
+                                }
+                                (0, 0) => String::new(),
+                                (lo, 0) => format!("{lo}+"),
+                                (lo, hi) => format!("{lo}–{hi}"),
+                            };
+                            let label = if filters.order == "listeners" {
+                                tr("По числу слушателей")
+                            } else {
+                                tr("Слушатели сейчас")
+                            };
+                            let title = if range.is_empty() {
+                                label.to_owned()
+                            } else {
+                                format!("{label}  ·  {range}")
+                            };
+                            let progress = msg(
+                                "Проверено {} из {}",
+                                &[&result.checked, &self.matches.len()],
+                            );
+                            fill(ui, r(x, y, w, 62.), 14., p.tint);
+                            text(
+                                ui,
+                                pos2(x + 16., y + 20.),
+                                &title,
+                                15.,
+                                true,
+                                p.accent,
+                                w - 270.,
+                            );
+                            text(
+                                ui,
+                                pos2(x + 16., y + 42.),
+                                &progress,
+                                13.,
+                                false,
+                                p.dim,
+                                w - 270.,
+                            );
+                            if button(
+                                ui,
+                                r(x + w - 235., y + 13., 222., 36.),
+                                i::X,
+                                tr("Показывать все станции"),
+                                p.card,
+                                p.fg,
+                            ) {
+                                if let Page::Search(applied, _) = &mut self.page {
+                                    applied.clear_listeners();
+                                }
+                                self.filter_draft.clear_listeners();
+                                ui.ctx().request_repaint();
+                            }
+                            y += 72.;
+                            result.stations
+                        } else {
+                            self.matches.clone()
+                        }
                     }
                     Page::Folder(id) => {
                         let Some(f) = self.lib.folders.iter().find(|f| f.id == *id).cloned() else {
@@ -330,7 +540,7 @@ impl Radio {
                             ui,
                             tools.right_center() - vec2(60., 0.),
                             i::PENCIL,
-                            tr("Переименовать"),
+                            &format!("{} · {}", tr("Переименовать"), tr("Обложка папки")),
                             p.dim,
                             34.,
                         ) {
@@ -418,20 +628,25 @@ impl Radio {
                     Page::Favorites | Page::Custom | Page::History | Page::Folder(_)
                 ) && !items.is_empty()
                 {
-                    ui.put(
-                        r(x, y, w.min(450.), 38.),
-                        TextEdit::singleline(&mut self.list_query)
-                            .hint_text(tr("Поиск в списке"))
-                            .desired_width(w.min(450.)),
+                    let search_width = (w - self.view_width() - 16.).min(450.);
+                    search_box(
+                        ui,
+                        r(x, y, search_width, 38.),
+                        &mut self.list_query,
+                        tr("Поиск в списке"),
+                        p,
                     );
+                    self.view_switch(ui, pos2(x + w, y + 19.), w);
                     y += 52.;
                     let q = self.list_query.to_lowercase();
                     if !q.is_empty() {
                         items.retain(|s| matches_term(s, &q));
                     }
                 }
-                if items.is_empty() && !self.loading {
-                    let msg = if !self.list_query.is_empty() {
+                if items.is_empty() && !self.loading && !pending {
+                    let msg = if by_listeners {
+                        tr("Нет станций с подходящим числом слушателей")
+                    } else if !self.list_query.is_empty() {
                         tr("В этом списке совпадений нет")
                     } else {
                         match page {
@@ -445,9 +660,14 @@ impl Radio {
                     let at = pos2(x + w / 2., y + 92.);
                     icon(ui, at, i::RADIO, 48., p.accent);
                     center(ui, at + vec2(0., 54.), msg, 17., false, p.dim);
-                    return y + 180.;
+                    y += 180.;
                 }
-                y = self.rows(ui, x, y, w, &items, 1);
+                y = if self.lib.settings.station_grid {
+                    let cols = crate::layout::columns(w, self.lib.settings.grid_columns);
+                    self.station_grid(ui, x, y, w, &items, cols)
+                } else {
+                    self.rows(ui, x, y, w, &items, 1)
+                };
                 if matches!(page, Page::Search(..)) && self.more && !self.loading {
                     if button(
                         ui,
@@ -480,11 +700,40 @@ impl Radio {
                 Color32::from_black_alpha(if scene == "wave" { 12 } else { 63 }),
             );
             let left = x + lerp(27.0..=44.0, k);
+            // Quick access remains reachable even with a long sidebar of folders.
+            let shortcuts = r(hero.right() - 166., hero.top() + 20., 142., 42.);
+            let heading_size = fluid_font(w, 642.0..=950.0, 48.0..=61.0);
+            let heading = tr("Моя волна");
+            if ui
+                .painter()
+                .layout_no_wrap(heading.into(), font(heading_size, true), WHITE)
+                .size()
+                .x
+                + left
+                + 10.
+                < shortcuts.left()
+            {
+                fill(ui, shortcuts, 21., Color32::from_black_alpha(128));
+                border(ui, shortcuts, 21., fade(WHITE, 0.22));
+                for (idx, (glyph, tip, page)) in [
+                    (i::HEART, tr("Избранное"), Page::Favorites),
+                    (i::HISTORY, tr("История"), Page::History),
+                    (i::LIST_MUSIC, tr("Очередь"), Page::Queue),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    let at = shortcuts.center() + vec2((idx as f32 - 1.) * 43., 0.);
+                    if ib(ui, at, glyph, tip, WHITE, 36.) {
+                        self.go(page);
+                    }
+                }
+            }
             text(
                 ui,
                 pos2(left, y + height * 0.29),
-                tr("Моя волна"),
-                fluid_font(w, 642.0..=950.0, 48.0..=61.0),
+                heading,
+                heading_size,
                 true,
                 WHITE,
                 w - 70.,
@@ -598,13 +847,20 @@ impl Radio {
             cols,
         );
         y += 235.;
-        y = self.section(ui, x, y, w, tr("Популярные станции"), popular());
-        let hits = [2, 5, 3, 4, 8, 9, 10, 1, 6, 7].map(|i| self.all[i].clone());
-        y = self.rows(ui, x, y, w, &hits, 2) + 26.;
+        y = self.interests(ui, x, y, w);
+        if !self.countries.is_empty() {
+            y = self.section(ui, x, y, w, tr("Страны"), Page::World);
+            y = self.country_cards(ui, x, y, w, "", true) + 14.;
+        }
+        if !self.picks.popular.is_empty() {
+            y = self.section(ui, x, y, w, tr("Популярные станции"), popular());
+            y = self.rows(ui, x, y, w, &self.picks.popular.clone(), 2) + 26.;
+        }
         y = self.section(ui, x, y, w, tr("Под настроение"), Page::Mixes);
         y = self.tiles(ui, x, y, w, &MOODS[..4], 4);
         y = self.shelf(ui, x, y, w, tr("Вокруг света"), &self.picks.world.clone());
         y = self.feature(ui, x, y, w);
+        y = self.decades(ui, x, y, w);
         y = self.shelf(ui, x, y, w, tr("Золотые хиты"), &self.picks.vintage.clone());
         y = self.shelf(
             ui,
@@ -661,10 +917,14 @@ impl Radio {
         y + 54.
     }
     fn feature(&mut self, ui: &mut Ui, x: f32, y: f32, w: f32) -> f32 {
+        let count = self.picks.spotlight.len();
+        if count == 0 {
+            return y;
+        }
         let a = r(x, y, w, 208.);
         if ui.is_rect_visible(a) {
-            let records = [0, 1, 4, 5].map(|j| self.all[j].clone());
-            let j = self.slide;
+            let records = self.picks.spotlight.clone();
+            let j = self.slide % count;
             let s = &records[j];
             self.art.image(
                 ui,
@@ -705,12 +965,18 @@ impl Radio {
             fill(ui, square(heart, 39.), 20., hex(0x242336));
             self.heart(ui, s, heart, 34.);
             let end = a.right_bottom() - vec2(42., 43.);
-            for k in 0..4 {
+            if count == 1 {
+                return y + 235.;
+            }
+            for k in 0..count {
                 let c = end - vec2(75. + k as f32 * 14., 0.);
-                ui.painter()
-                    .circle_filled(c, 3.8, fade(WHITE, if 3 - k == j { 1. } else { 0.45 }));
+                ui.painter().circle_filled(
+                    c,
+                    3.8,
+                    fade(WHITE, if count - 1 - k == j { 1. } else { 0.45 }),
+                );
                 if target(ui, square(c, 14.), "").clicked() {
-                    self.slide = 3 - k
+                    self.slide = count - 1 - k
                 }
             }
             if ib(
@@ -721,10 +987,10 @@ impl Radio {
                 WHITE,
                 36.,
             ) {
-                self.slide = (j + 3) % 4
+                self.slide = (j + count - 1) % count
             }
             if ib(ui, end, i::CHEVRON_RIGHT, tr("Следующая"), WHITE, 36.) {
-                self.slide = (j + 1) % 4
+                self.slide = (j + 1) % count
             }
         }
         y + 235.
@@ -910,19 +1176,32 @@ impl Radio {
             if !ui.is_rect_visible(a) {
                 continue;
             }
-            let resp = target(ui, a, "");
+            let label = tr(title);
+            let resp = target(ui, a, label);
             self.art.image(ui, &format!("genre_{img}.jpg"), a, 14.);
-            fill(
-                ui,
-                a,
-                14.,
-                Color32::from_black_alpha(if resp.hovered() { 32 } else { 69 }),
-            );
+            let tone = hex(COLORS[tag
+                .bytes()
+                .fold(0usize, |v, b| v.wrapping_mul(31).wrapping_add(b as usize))
+                % COLORS.len()]);
+            gradient(ui, a, 14., [3, 4], |u, v| {
+                let alpha = if resp.hovered() { 0.08 } else { 0.25 };
+                fade(mix(tone, hex(0x090916), v), alpha * (1. - u) + 0.73 * v * v)
+            });
+            if resp.hovered() {
+                border(ui, a, 14., fade(WHITE, 0.64));
+            }
+            let font_size = fluid_font(cw, 98.0..=154.0, 12.5..=18.0);
+            let label_width = ui
+                .painter()
+                .layout_no_wrap(label.to_string(), font(font_size, true), WHITE)
+                .size()
+                .x;
+            let fit = (font_size * (cw - 2. * pad) / label_width.max(1.)).clamp(12., font_size);
             text(
                 ui,
                 a.left_bottom() + vec2(pad, -23.),
-                tr(title),
-                fluid_font(cw, 98.0..=154.0, 12.5..=18.0),
+                label,
+                (fit * 2.).floor() / 2.,
                 true,
                 WHITE,
                 cw - pad - 3.,
@@ -938,6 +1217,189 @@ impl Radio {
             }
         }
         y + items.len().div_ceil(n) as f32 * (h + 14.) + 12.
+    }
+    fn station_detail(&self, s: &Station, j: usize) -> String {
+        let detail = info(s);
+        if self.page != Page::History {
+            return detail;
+        }
+        // Repeated visits to the same station each have their own timestamp.
+        let entry = if self.list_query.is_empty() {
+            self.lib.history.get(j)
+        } else {
+            let q = self.list_query.to_lowercase();
+            self.lib
+                .history
+                .iter()
+                .filter(|e| matches_term(&e.station, &q))
+                .nth(j)
+        };
+        let Some(time) = entry.and_then(|e| chrono::DateTime::from_timestamp_millis(e.at)) else {
+            return detail;
+        };
+        let local = time.with_timezone(&chrono::Local);
+        let date = local.format("%d.%m.%Y  %H:%M");
+        if detail.is_empty() {
+            date.to_string()
+        } else {
+            format!("{date}   ·   {detail}")
+        }
+    }
+
+    fn show_search_listeners(&self) -> bool {
+        self.lib.settings.show_listeners
+            && matches!(self.page, Page::Search(..))
+            && (!self.loading || self.more)
+    }
+
+    fn station_playing(&self, s: &Station, j: usize) -> bool {
+        self.player.active()
+            && s.id == self.player.current.id
+            && (self.page != Page::Queue || self.player.index() == j)
+    }
+
+    fn station_row_actions(
+        &mut self,
+        ui: &mut Ui,
+        list: &[Station],
+        j: usize,
+        resp: Response,
+        menu: Pos2,
+        tool: f32,
+    ) {
+        let s = &list[j];
+        self.heart(ui, s, menu - vec2(tool + 2., 0.), tool);
+        if ib(ui, menu, i::ELLIPSIS, tr("Ещё"), self.p.dim, tool) || resp.secondary_clicked() {
+            self.station_menu(s)
+        }
+        if resp.clicked() {
+            if self.page == Page::Queue && !self.station_playing(s, j) {
+                self.player.start(list, j, self.player.wave)
+            } else {
+                self.listen(list, j)
+            }
+        }
+    }
+
+    fn station_grid(
+        &mut self,
+        ui: &mut Ui,
+        x: f32,
+        y: f32,
+        w: f32,
+        list: &[Station],
+        cols: usize,
+    ) -> f32 {
+        const GAP: f32 = 14.;
+        let p = self.p;
+        let width = (w + GAP) / cols as f32 - GAP;
+        let side = remap_clamp(width, 160.0..=360.0, 60.0..=88.0).round();
+        let pad = remap_clamp(width, 160.0..=360.0, 12.0..=16.0);
+        let height = pad + side + 62.;
+        let title = fluid_font(width, 160.0..=310.0, 14.5..=17.0);
+        let counts = self.show_search_listeners();
+        let tools = (width - 2. * pad - side - 6.).min(if counts { 110. } else { 68. });
+
+        for (j, s) in list.iter().enumerate() {
+            let a = r(
+                x + (j % cols) as f32 * (width + GAP),
+                y + (j / cols) as f32 * (height + GAP),
+                width,
+                height,
+            );
+            if !ui.is_rect_visible(a) {
+                continue;
+            }
+
+            // The sleeve and the whole caption support clicks and dragging.
+            // Keep the action buttons and the counter outside both targets.
+            let logo = Rect::from_min_size(a.min + Vec2::splat(pad), Vec2::splat(side));
+            let split = if counts {
+                logo.bottom() + 6.
+            } else {
+                logo.top() + 34.
+            };
+            let right = a.right() - pad;
+            let art = Rect::from_min_max(a.min, pos2(right - tools - 3., split));
+            let caption = Rect::from_min_max(pos2(a.left(), split), a.max);
+            let resp = station_target(ui, art, s).union(station_target(ui, caption, s));
+            let current = self.station_playing(s, j);
+            let tone = hex(COLORS[s.name.bytes().map(usize::from).sum::<usize>() % COLORS.len()]);
+            let bg = if current {
+                p.tint
+            } else if resp.hovered() {
+                p.card
+            } else {
+                p.side
+            };
+            gradient(ui, a, 16., [3, 3], |u, v| {
+                mix(bg, tone, 0.23 * (1. - u) * (1. - v))
+            });
+            if current || resp.hovered() {
+                border(ui, a, 16., fade(p.accent, if current { 0.9 } else { 0.42 }));
+            }
+
+            // Echo the records on the home shelves where there is room.
+            let peek = (art.right() - logo.right()).min(side * 0.62);
+            if peek > 8. {
+                let c = logo.center() + vec2(peek, 0.);
+                ui.painter().circle_filled(c, side * 0.47, hex(0x10111b));
+                for k in 0..5 {
+                    ui.painter().circle_stroke(
+                        c,
+                        side * (0.24 + k as f32 * 0.05),
+                        (0.8, hex(0x303141)),
+                    );
+                }
+                ui.painter().circle_filled(c, side * 0.18, tone);
+            }
+            self.logo(ui, s, logo, 12.);
+            if current || resp.hovered() {
+                fill(ui, logo, 12., Color32::from_black_alpha(134));
+                icon(
+                    ui,
+                    logo.center(),
+                    if current { i::PAUSE } else { i::PLAY },
+                    26.,
+                    WHITE,
+                );
+            }
+            let name = logo.left_bottom() + vec2(0., 20.);
+            text(
+                ui,
+                name,
+                &s.name,
+                title,
+                true,
+                if current { p.accent } else { p.fg },
+                width - pad * 2.,
+            );
+            text(
+                ui,
+                name + vec2(0., 23.),
+                &self.station_detail(s, j),
+                12.,
+                false,
+                p.dim,
+                width - pad * 2.,
+            );
+
+            let badge = r(right - tools, logo.bottom() - 22., tools, 22.);
+            if counts && ui.is_rect_visible(badge) {
+                let reading = self.audience.reading(s, false);
+                let mut size = 13.;
+                let mut width = player_badge_width(ui, reading, size);
+                while width > tools && size > 8. {
+                    size -= 1.;
+                    width = player_badge_width(ui, reading, size);
+                }
+                let left = badge.right_center() - vec2(width, 0.);
+                listener_badge(ui, ListenerBadge::Player { left, size }, reading, p);
+            }
+            let menu = pos2(right - 14., logo.top() + 14.);
+            self.station_row_actions(ui, list, j, resp, menu, 32.);
+        }
+        y + list.len().div_ceil(cols) as f32 * (height + GAP)
     }
     fn rows(&mut self, ui: &mut Ui, x: f32, y: f32, w: f32, list: &[Station], cols: usize) -> f32 {
         let gap = remap_clamp(w, 414.0..=960.0, 12.0..=42.0);
@@ -958,7 +1420,7 @@ impl Radio {
             if !ui.is_rect_visible(a) {
                 continue;
             }
-            let current = self.player.active() && s.id == self.player.current.id;
+            let current = self.station_playing(s, j);
             let resp = station_target(ui, r(a.left(), a.top(), width - actions, 64.), s);
             if resp.hovered() || current {
                 fill(
@@ -981,27 +1443,18 @@ impl Radio {
                     WHITE,
                 )
             }
-            let mut detail = info(s);
-            if self.page == Page::History {
-                let entry = if self.list_query.is_empty() {
-                    self.lib.history.get(j)
-                } else {
-                    let q = self.list_query.to_lowercase();
-                    self.lib
-                        .history
-                        .iter()
-                        .filter(|e| matches_term(&e.station, &q))
-                        .nth(j)
-                };
-                if let Some(time) =
-                    entry.and_then(|e| chrono::DateTime::from_timestamp_millis(e.at))
-                {
-                    detail = format!(
-                        "{}   ·   {detail}",
-                        time.with_timezone(&chrono::Local).format("%d.%m.%Y  %H:%M")
-                    );
-                }
-            }
+            let detail = self.station_detail(s, j);
+            let reserve = if self.show_search_listeners() {
+                let reading = self.audience.reading(s, false);
+                listener_badge(
+                    ui,
+                    ListenerBadge::Right(a.right_center() - vec2(actions + 10., 0.)),
+                    reading,
+                    p,
+                )
+            } else {
+                0.
+            };
             text(
                 ui,
                 c + vec2(start, -12.),
@@ -1009,7 +1462,7 @@ impl Radio {
                 fluid_font(width, 200.0..=295.0, 13.0..=15.0),
                 true,
                 if current { p.accent } else { p.fg },
-                width - start - actions - 2.,
+                width - start - actions - reserve - 2.,
             );
             text(
                 ui,
@@ -1018,52 +1471,53 @@ impl Radio {
                 12.,
                 false,
                 p.dim,
-                width - start - actions - 2.,
+                width - start - actions - reserve - 2.,
             );
-            self.heart(ui, s, a.right_center() - vec2(tool * 1.5 + 2., 0.), tool);
-            if resp.secondary_clicked()
-                || ib(
-                    ui,
-                    a.right_center() - vec2(tool / 2., 0.),
-                    i::ELLIPSIS,
-                    tr("Ещё"),
-                    p.dim,
-                    tool,
-                )
-            {
-                self.station_menu(s)
-            }
-            if resp.clicked() {
-                if self.page == Page::Queue && !current {
-                    self.player.start(list, j, self.player.wave)
-                } else {
-                    self.listen(list, j)
-                }
-            }
+            let menu = a.right_center() - vec2(tool / 2., 0.);
+            self.station_row_actions(ui, list, j, resp, menu, tool);
         }
         y + list.len().div_ceil(cols) as f32 * 69.
     }
     fn world(&mut self, ui: &mut Ui, x: f32, mut y: f32, w: f32) -> f32 {
         let p = self.p;
-        ui.put(
+        search_box(
+            ui,
             r(x, y, w.min(450.), 38.),
-            TextEdit::singleline(&mut self.country_query)
-                .hint_text(tr("Найти страну"))
-                .desired_width(w.min(450.)),
+            &mut self.country_query,
+            tr("Найти страну"),
+            p,
         );
         y += 56.;
-        let q = self.country_query.to_lowercase();
-        let n = 4;
+        let q = self.country_query.trim().to_lowercase();
+        self.country_cards(ui, x, y, w, &q, false)
+    }
+    fn country_cards(
+        &mut self,
+        ui: &mut Ui,
+        x: f32,
+        y: f32,
+        w: f32,
+        q: &str,
+        preview: bool,
+    ) -> f32 {
+        let p = self.p;
+        let n = ((w + 14.) / 212.).floor().clamp(2., 6.) as usize;
         let (cw, gap) = cells(w, n, 14.);
-        let badge = remap_clamp(cw, 150.0..=240.0, 30.0..=43.0);
+        let badge = remap_clamp(cw, 170.0..=260.0, 38.0..=51.0);
         let pad = remap_clamp(cw, 150.0..=240.0, 7.0..=14.0);
         let label = badge + pad * 2.;
         let mut j = 0;
-        for (code, count) in self.countries.clone() {
+        let limit = if preview {
+            n.min(self.countries.len())
+        } else {
+            self.countries.len()
+        };
+        for idx in 0..limit {
+            let (code, count) = self.countries[idx].clone();
             let name = catalog::country(&code);
-            if !name.to_lowercase().contains(&q)
-                && !code.to_lowercase().contains(&q)
-                && !crate::i18n::matches_arabic_region(&code, &q)
+            if !name.to_lowercase().contains(q)
+                && !code.to_lowercase().contains(q)
+                && !crate::i18n::matches_arabic_region(&code, q)
             {
                 continue;
             }
@@ -1080,14 +1534,12 @@ impl Radio {
             let resp = target(ui, a, &name);
             fill(ui, a, 13., if resp.hovered() { p.tint } else { p.side });
             let c = a.left_center() + vec2(badge / 2. + pad, 0.);
-            fill(
-                ui,
-                square(c, badge),
-                12.,
-                mix(p.side, hex(COLORS[j % 8]), 0.34),
-            );
             let font_size = fluid_font(cw, 150.0..=240.0, 12.5..=15.0);
-            center(ui, c, &code, font_size, true, p.fg);
+            let flag = Rect::from_center_size(c, vec2(badge, badge * 0.8));
+            if !self.art.flag(ui, &code, flag) {
+                fill(ui, flag, 8., mix(p.side, hex(COLORS[j % 8]), 0.34));
+                center(ui, c, &code, font_size, true, p.fg);
+            }
             text(
                 ui,
                 a.left_center() + vec2(label, -10.),
@@ -1170,6 +1622,17 @@ impl Radio {
         );
         let size = fluid_font(w, 642.0..=900.0, 24.0..=32.0);
         let tx = x + 0.07 * w;
+        let reserve = if self.lib.settings.show_listeners {
+            let reading = self.audience.reading(&s, true);
+            listener_badge(
+                ui,
+                ListenerBadge::OnArt(pos2(x + w * 0.93, y + h * 0.615)),
+                reading,
+                p,
+            )
+        } else {
+            0.
+        };
         text(
             ui,
             pos2(tx, y + h * 0.615),
@@ -1177,7 +1640,7 @@ impl Radio {
             size,
             true,
             WHITE,
-            w * 0.86,
+            w * 0.86 - reserve,
         );
         text(
             ui,

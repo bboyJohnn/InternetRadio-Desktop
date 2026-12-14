@@ -269,7 +269,11 @@ fn previews() {
     };
     use egui::vec2;
     let ctx = Context::default();
-    let mut radio = Radio::init(&ctx, Library::default(), false);
+    let library = Library {
+        settings: crate::model::Settings::portable_defaults(),
+        ..Library::default()
+    };
+    let mut radio = Radio::init(&ctx, library, false);
     let output = std::env::var_os("RADIO_SHOTS")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
@@ -290,6 +294,9 @@ fn previews() {
     radio.popup(Dialog::Style);
     save(&mut radio, "style", vec2(1320., 884.));
     save(&mut radio, "compact-style", vec2(860., 590.));
+    radio.lib.settings.android_logo = false;
+    save(&mut radio, "style-classic", vec2(1100., 735.));
+    radio.lib.settings.android_logo = true;
     radio.dialog = None;
     radio.go(Page::Queue);
     save(&mut radio, "queue", vec2(1100., 710.));
@@ -298,7 +305,10 @@ fn previews() {
     save(&mut radio, "tune", vec2(940., 630.));
     radio.popup(Dialog::Filters);
     save(&mut radio, "filters", vec2(1024., 680.));
-    radio.lib.settings.scene = "city".into();
+    // Keep the README example separate from the long synthetic test URL below.
+    radio.go(Page::Playing);
+    radio.station_menu(&radio.player.current.clone());
+    save(&mut radio, "station", vec2(1120., 800.));
     radio.lib.settings.theme = "light".into();
     radio.go(Page::Settings);
     save(&mut radio, "settings", vec2(1100., 735.));
@@ -366,4 +376,254 @@ fn localization_previews() {
             |c| a.frame(c),
         );
     }
+}
+
+#[test]
+#[ignore = "Offline listener badges, search filters and player at minimum size"]
+fn audience_previews() {
+    use crate::{
+        app::{Dialog, Page, Radio},
+        catalog::Filters,
+        model::Library,
+        player::Phase,
+    };
+    let output = std::env::var_os("RADIO_SHOTS")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    std::fs::create_dir_all(&output).unwrap();
+    let ctx = Context::default();
+    let mut app = Radio::init(&ctx, Library::default(), false);
+    let save = |app: &mut Radio, name: &str, size: Vec2| {
+        app.art = crate::art::Art::new(&ctx, false);
+        render(
+            &ctx,
+            size,
+            output.join(format!("radio-{name}.png")).to_str().unwrap(),
+            |c| app.frame(c),
+        );
+    };
+    let small = egui::vec2(860., 590.);
+    app.go(Page::Search(
+        Filters {
+            order: "listeners".into(),
+            ..Default::default()
+        },
+        "Результаты поиска".into(),
+    ));
+    app.matches.truncate(5);
+    for (s, n) in app.matches.iter().zip([620, 2672, 0]) {
+        app.audience.seed(s, n);
+    }
+    app.player.start(&app.matches, 1, false);
+    app.player.phase = Phase::Live;
+    save(&mut app, "counts", small);
+    save(&mut app, "counts-wide", egui::vec2(1440., 800.));
+    app.popup(Dialog::Filters);
+    save(&mut app, "count-filter", small);
+    app.go(Page::Playing);
+    save(&mut app, "count-player", small);
+    app.mini = true;
+    save(&mut app, "count-mini", egui::vec2(460., 104.));
+}
+
+#[test]
+#[ignore = "Offline player settings and three listener positions at minimum window size"]
+fn player_layout_previews() {
+    use crate::{
+        app::{Page, Radio},
+        model::{Library, ListenerPosition},
+        player::Phase,
+    };
+    const WIDTH: usize = 860;
+    const HEIGHT: usize = 590;
+    const DECK: usize = 76;
+    let output = std::env::var_os("RADIO_SHOTS")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    std::fs::create_dir_all(&output).expect("create snapshot directory");
+    let ctx = Context::default();
+    let mut lib = Library::default();
+    lib.settings.language = "ru".into();
+    lib.settings.show_listeners = true;
+    lib.settings.wave_motion = false;
+    let mut app = Radio::init(&ctx, lib, false);
+    app.go(Page::Settings);
+    let tune = |app: &mut Radio, name: &str| {
+        let index = app
+            .all
+            .iter()
+            .position(|s| s.name == name)
+            .expect("bundled preview station");
+        app.player.start(&app.all, index, false);
+        app.player.phase = Phase::Live;
+        app.audience.seed(&app.player.current, 2672);
+    };
+    tune(&mut app, "SomaFM Groove Salad");
+    let size = egui::vec2(1240., 970.);
+    save(
+        &output.join("radio-deck-settings.png"),
+        snapshot(&ctx, size, size.y, 1., |c| app.frame(c)),
+    );
+
+    // Keep the same station and font sizes within each strip for comparison.
+    let positions = [
+        ListenerPosition::BesideName,
+        ListenerPosition::BelowName,
+        ListenerPosition::AfterHeart,
+    ];
+    let small = egui::vec2(WIDTH as f32, HEIGHT as f32);
+    for (name, filename, badge, text) in [
+        ("DFM", "radio-deck-positions.png", 13, 15),
+        (
+            "SomaFM Heavyweight Reggae",
+            "radio-deck-positions-long.png",
+            18,
+            20,
+        ),
+    ] {
+        tune(&mut app, name);
+        // Keep the embedded logo consistent while comparing the three positions.
+        app.art = crate::art::Art::new(&ctx, false);
+        app.lib.settings.listener_size = badge;
+        app.lib.settings.player_text_size = text;
+        let mut strip = ColorImage::new([WIDTH, DECK * positions.len()], Color32::TRANSPARENT);
+        for (row, position) in positions.into_iter().enumerate() {
+            app.lib.settings.listener_position = position;
+            let frame = snapshot(&ctx, small, small.y, 1., |c| app.frame(c));
+            assert_eq!(frame.size, [WIDTH, HEIGHT]);
+            let start = row * WIDTH * DECK;
+            strip.pixels[start..start + WIDTH * DECK]
+                .copy_from_slice(&frame.pixels[(HEIGHT - DECK) * WIDTH..]);
+        }
+        save(&output.join(filename), strip);
+    }
+}
+
+#[test]
+#[ignore = "Offline UI zoom previews at fixed physical window sizes"]
+fn ui_scale_previews() {
+    use crate::{
+        app::{Page, Radio},
+        model::Library,
+        player::Phase,
+    };
+
+    fn window(ctx: &Context, app: &mut Radio, size: [usize; 2]) -> ColorImage {
+        let zoom = f32::from(app.lib.settings.ui_scale) / 100.;
+        ctx.options_mut(|options| options.zoom_factor = zoom);
+        // A 100% Windows display supplies one native pixel per point. egui
+        // applies zoom to the meshes, font atlas and scissor in snapshot().
+        let logical = egui::vec2(size[0] as f32, size[1] as f32) / zoom;
+        let image = snapshot(ctx, logical, logical.y, 1., |c| app.frame(c));
+        assert_eq!(ctx.native_pixels_per_point(), Some(1.));
+        assert!((ctx.pixels_per_point() - zoom).abs() < 0.001);
+        assert_eq!(image.size, size);
+        // The panel should cover the viewport all the way to its four edges.
+        let [w, h] = size;
+        for i in [w / 2, h / 2 * w, h / 2 * w + w - 1, (h - 1) * w + w / 2] {
+            assert_ne!(image.pixels[i].a(), 0, "clipped viewport at {zoom}x");
+        }
+        image
+    }
+
+    let output = std::env::var_os("RADIO_SHOTS")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    std::fs::create_dir_all(&output).expect("create snapshot directory");
+    for (name, percent, size, page) in [
+        ("settings", 100, [1240, 970], Page::Settings),
+        ("compact", 110, [860, 590], Page::Settings),
+        ("player", 150, [1320, 884], Page::Home),
+        ("small", 80, [1100, 720], Page::Home),
+    ] {
+        let ctx = Context::default();
+        let mut lib = Library::default();
+        lib.settings.language = "ru".into();
+        lib.settings.ui_scale = percent;
+        lib.settings.wave_motion = false;
+        let mut app = Radio::init(&ctx, lib, false);
+        app.go(page);
+        app.player.start(&app.all, 1, false);
+        app.player.phase = Phase::Live;
+        app.audience.seed(&app.player.current, 2672);
+        save(
+            &output.join(format!("radio-zoom-{name}.png")),
+            window(&ctx, &mut app, size),
+        );
+    }
+}
+
+#[test]
+#[ignore = "Offline catalog, grid and folder layout previews"]
+fn discovery_previews() {
+    use crate::{
+        app::{Dialog, Page, Radio},
+        catalog::Filters,
+        covers::Cover,
+        model::{Folder, Library},
+        player::Phase,
+    };
+    let output = std::env::var_os("RADIO_SHOTS")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    std::fs::create_dir_all(&output).unwrap();
+    let ctx = Context::default();
+    let mut lib = Library::default();
+    lib.settings.wave_motion = false;
+    lib.folders.push(Folder {
+        id: "music".into(),
+        name: "Мой плейлист".into(),
+        cover: Cover::Preset("genre_jazz.jpg"),
+        ..Default::default()
+    });
+    let mut app = Radio::init(&ctx, lib, false);
+    app.lib.favorites = app.all[..12].to_vec();
+    app.lib.folders[0].ids = app.lib.favorites.iter().map(|s| s.id.clone()).collect();
+    app.player.start(&app.all, 1, false);
+    app.player.phase = Phase::Live;
+    let show = |app: &mut Radio, name: &str, w: f32, h: f32| {
+        app.art = crate::art::Art::new(&ctx, false);
+        save(
+            &output.join(format!("radio-{name}.png")),
+            snapshot(&ctx, egui::vec2(w, h), h, 1., |c| app.frame(c)),
+        );
+    };
+    app.go(Page::Search(Filters::default(), "Результаты поиска".into()));
+    app.lib.settings.station_grid = true;
+    for (s, n) in app
+        .matches
+        .iter()
+        .zip([136, 2672, 11, 3120, 105, 73, 4, 0, 45, 210])
+    {
+        app.audience.seed(s, n);
+    }
+    show(&mut app, "grid", 1340., 844.);
+    show(&mut app, "grid-small", 860., 590.);
+    app.popup(Dialog::Filters);
+    show(&mut app, "advanced", 1130., 735.);
+    show(&mut app, "advanced-small", 860., 590.);
+    app.go(Page::World);
+    show(&mut app, "flags", 1160., 765.);
+    app.go(Page::Genres);
+    show(&mut app, "genres", 1260., 778.);
+    app.go(Page::Mixes);
+    show(&mut app, "mixes", 1330., 866.);
+    show(&mut app, "mixes-overview", 1330., 1680.);
+    app.go(Page::Folder("music".into()));
+    show(&mut app, "my-music", 1120., 720.);
+    app.folder_id = "music".into();
+    app.folder_name = app.lib.folders[0].name.clone();
+    app.popup(Dialog::Folder);
+    show(&mut app, "covers", 1024., 710.);
+    app.go(Page::Home);
+    show(&mut app, "home-discovery", 1320., 2170.);
+    show(&mut app, "home-small", 860., 590.);
+    app.lib.settings.menu_counts.countries = false;
+    app.lib.settings.menu_counts.folders = false;
+    app.go(Page::Settings);
+    show(&mut app, "menu-counts", 1200., 1230.);
+    app.lib.settings.show_sidebar_queue = false;
+    show(&mut app, "sidebar-queue-off", 1060., 1760.);
+    app.lib.settings.menu_counts.enabled = false;
+    show(&mut app, "menu-counts-off", 860., 1230.);
 }

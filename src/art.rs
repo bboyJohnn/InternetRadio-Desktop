@@ -508,6 +508,7 @@ impl Remote {
 pub struct Art {
     motion: Motion,
     bundled: HashMap<String, Picture>,
+    covers: HashMap<[u8; 32], (u64, Option<Picture>)>,
     remote: Option<Remote>,
 }
 
@@ -516,6 +517,7 @@ impl Art {
         Self {
             motion: Motion::new(ctx),
             bundled: HashMap::new(),
+            covers: HashMap::new(),
             remote: online.then(|| Remote::new(ctx)),
         }
     }
@@ -562,6 +564,22 @@ impl Art {
         bundled.get_mut(path)
     }
 
+    pub fn flag(&mut self, ui: &Ui, code: &str, area: Rect) -> bool {
+        if code.len() != 2
+            || !code.bytes().all(|c| c.is_ascii_alphabetic())
+            || !ui.is_rect_visible(area)
+        {
+            return false;
+        }
+        let path = format!("flags/{}.png", code.to_ascii_lowercase());
+        let Some(flag) = Self::embedded(&mut self.bundled, &mut self.motion, &path) else {
+            return false;
+        };
+        // Preserve the flag's own aspect ratio, including square and non-rectangular designs.
+        flag.paint(&mut self.motion, ui, area, 3., false);
+        true
+    }
+
     pub fn image(&mut self, ui: &Ui, path: &str, r: Rect, radius: f32) -> bool {
         if !r.is_positive() || !ui.is_rect_visible(r) {
             return false;
@@ -569,6 +587,37 @@ impl Art {
         let Some(picture) = Self::embedded(&mut self.bundled, &mut self.motion, path) else {
             return false;
         };
+        picture.paint(&mut self.motion, ui, r, radius, true);
+        true
+    }
+
+    pub fn cover(&mut self, ui: &Ui, cover: &crate::covers::Cover, r: Rect, radius: f32) -> bool {
+        use crate::covers::{Cover, SIDE};
+        if !r.is_positive() || !ui.is_rect_visible(r) {
+            return false;
+        }
+        let (key, jpeg) = match cover {
+            Cover::Plain => return false,
+            Cover::Preset(path) => return self.image(ui, path, r, radius),
+            Cover::Photo { key, jpeg } => (key, jpeg),
+        };
+        // Key by thumbnail content so an edited folder never shows the old picture.
+        if self.covers.len() >= 64 && !self.covers.contains_key(key) {
+            if let Some(oldest) = self
+                .covers
+                .iter()
+                .min_by_key(|(_, entry)| entry.0)
+                .map(|(id, _)| *id)
+            {
+                self.covers.remove(&oldest);
+            }
+        }
+        let (frame, image) = self
+            .covers
+            .entry(*key)
+            .or_insert_with(|| (0, decode(jpeg, SIDE).map(Picture::new)));
+        *frame = self.motion.frame;
+        let Some(picture) = image else { return false };
         picture.paint(&mut self.motion, ui, r, radius, true);
         true
     }
@@ -777,8 +826,29 @@ mod tests {
                 check(s.local_logo.strip_prefix("assets/").unwrap());
             }
         }
-        for (_, _, name) in crate::feed::GENRES {
-            check(&format!("genre_{name}.jpg"));
+        let mut tags = HashSet::new();
+        let mut images = HashSet::new();
+        for (tag, _, name) in crate::feed::GENRES {
+            assert!(tags.insert(tag), "duplicate genre: {tag}");
+            assert!(
+                stations.iter().any(|s| s.tags.iter().any(|t| t == tag)),
+                "empty genre: {tag}"
+            );
+            if images.insert(name) {
+                check(&format!("genre_{name}.jpg"));
+            }
+        }
+        let flags = ASSETS.get_dir("flags").unwrap();
+        assert_eq!(flags.files().count(), 250);
+        for file in flags.files() {
+            check(file.path().to_str().unwrap());
+        }
+        for station in stations.iter().filter(|s| !s.code.is_empty()) {
+            let code = station.code.to_ascii_lowercase();
+            assert!(
+                ASSETS.get_file(format!("flags/{code}.png")).is_some(),
+                "missing flag: {code}"
+            );
         }
         for name in ["icon", "wave", "north", "city", "ether"] {
             check(&format!("{name}.png"));

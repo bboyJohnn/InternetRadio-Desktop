@@ -134,7 +134,13 @@ fn normalize(raw: Playlist) -> Result<Playlist, String> {
             .cloned()
             .collect();
         let id = unique_id(&folder.id, &format!("folder:{name}"), &mut used);
-        list.folders.push(Folder { id, name, ids });
+        // Covers belong to the local profile, including when a playlist is shared.
+        list.folders.push(Folder {
+            id,
+            name,
+            ids,
+            cover: Default::default(),
+        });
     }
     Ok(list)
 }
@@ -395,6 +401,7 @@ mod tests {
                 id: "original".into(),
                 name: "Джаз".into(),
                 ids: vec![],
+                cover: Default::default(),
             }],
             ..Default::default()
         };
@@ -490,6 +497,7 @@ mod tests {
                 id: "f".into(),
                 name: "F".into(),
                 ids: vec!["alias".into(), "original".into()],
+                cover: Default::default(),
             }],
             ..Library::default()
         };

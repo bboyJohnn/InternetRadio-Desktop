@@ -78,7 +78,7 @@ END
     Copy-Item -LiteralPath 'LICENSE','NOTICE.txt','scripts\START-HERE.txt' -Destination $app
     $credits = Join-Path $app 'assets'
     [void][System.IO.Directory]::CreateDirectory($credits)
-    Copy-Item -LiteralPath 'assets\lucide-LICENSE.txt','assets\genre-images-credits.txt' -Destination $credits
+    Copy-Item -LiteralPath 'assets\lucide-LICENSE.txt','assets\genre-images-credits.txt','assets\flag-credits.txt' -Destination $credits
     Set-Content -LiteralPath (Join-Path $app 'portable.flag') -Encoding ascii -Value 'Keep this file beside InternetRadio.exe for portable mode.'
     $name = 'InternetRadio-Portable-Windows-x64.zip'
     $zip = Join-Path $output $name

@@ -117,13 +117,17 @@ pub fn text(ui: &Ui, p: Pos2, t: &str, size: f32, bold: bool, col: Color32, widt
     if width <= 1. || !ui.is_rect_visible(r(p.x, p.y - size, width, size * 2.)) {
         return;
     }
-    let mut job = text::LayoutJob::simple_singleline(t.into(), font(size, bold), col);
-    job.wrap.max_width = width;
-    job.wrap.max_rows = 1;
-    job.wrap.break_anywhere = true;
-    let galley = ui.painter().layout_job(job);
+    let galley = single_line(ui, t, font(size, bold), col, width);
     ui.painter()
         .galley(p - vec2(0., galley.size().y / 2.), galley, col);
+}
+
+pub fn single_line(ui: &Ui, t: &str, font: FontId, col: Color32, width: f32) -> Arc<Galley> {
+    let mut job = text::LayoutJob::simple_singleline(t.into(), font, col);
+    job.wrap.max_width = width.max(1.);
+    job.wrap.max_rows = 1;
+    job.wrap.break_anywhere = true;
+    ui.painter().layout_job(job)
 }
 pub fn center(ui: &Ui, p: Pos2, t: &str, size: f32, bold: bool, col: Color32) {
     ui.painter()
@@ -154,6 +158,13 @@ pub fn ib(ui: &mut Ui, p: Pos2, name: &str, tip: &str, col: Color32, w: f32) -> 
 pub fn button(ui: &mut Ui, rect: Rect, name: &str, label: &str, bg: Color32, fg: Color32) -> bool {
     let response = target(ui, rect, "");
     button_face(ui, &response, name, label, bg, fg);
+    response.clicked()
+}
+
+pub fn action(ui: &mut Ui, width: f32, glyph: &str, label: &str, bg: Color32, fg: Color32) -> bool {
+    let (_, response) = ui.allocate_exact_size(vec2(width, 42.), Sense::click());
+    let response = response.on_hover_cursor(CursorIcon::PointingHand);
+    button_face(ui, &response, glyph, label, bg, fg);
     response.clicked()
 }
 
@@ -215,6 +226,128 @@ pub fn button_face(
         width + 2.,
     );
 }
+pub fn headphones(ui: &Ui, c: Pos2, scale: f32, fg: Color32) {
+    let points = (0..=16)
+        .map(|i| {
+            let angle = std::f32::consts::PI * (1. + i as f32 / 16.);
+            c + Vec2::angled(angle) * (6. * scale)
+        })
+        .collect();
+    ui.painter().add(Shape::line(points, (1.6 * scale, fg)));
+    for direction in [-1., 1.] {
+        let ear = Rect::from_center_size(
+            c + vec2(direction * 5.15, 2.4) * scale,
+            vec2(3.4, 6.6) * scale,
+        );
+        fill(ui, ear, 1.7 * scale, fg);
+    }
+}
+
+pub enum ListenerBadge {
+    Player { left: Pos2, size: f32 },
+    Right(Pos2),
+    OnArt(Pos2),
+}
+
+fn badge_width(ui: &Ui, label: &str, size: f32, compact: bool) -> f32 {
+    let width = ui
+        .painter()
+        .layout_no_wrap(label.to_owned(), font(size, true), WHITE)
+        .size()
+        .x;
+    if compact {
+        let scale = size / 13.;
+        width.max(10. * scale) + 35. * scale
+    } else {
+        width.max(17.) + 39.
+    }
+}
+
+pub fn player_badge_width(ui: &Ui, reading: crate::audience::Reading, size: f32) -> f32 {
+    badge_width(ui, &reading.label(), size, true)
+}
+
+/// Returns the space to reserve for the badge and its gap to the adjacent text.
+pub fn listener_badge(
+    ui: &mut Ui,
+    placement: ListenerBadge,
+    reading: crate::audience::Reading,
+    p: Palette,
+) -> f32 {
+    use crate::{
+        audience::Reading,
+        i18n::{msg, tr},
+    };
+    let on_art = matches!(placement, ListenerBadge::OnArt(_));
+    let compact = matches!(placement, ListenerBadge::Player { .. });
+    let label = if on_art && ui.clip_rect().width() >= 820. {
+        msg("Сейчас слушают  ·  {}", &[&reading.label()])
+    } else {
+        reading.label()
+    };
+    let fg = if on_art {
+        WHITE
+    } else if reading.count().is_some() {
+        p.accent
+    } else {
+        p.dim
+    };
+    let size = match placement {
+        ListenerBadge::Player { size, .. } => size,
+        _ => 13.,
+    };
+    let scale = size / 13.;
+    let (radius, inset) = if compact {
+        (11. * scale, 8. * scale)
+    } else {
+        (13., 10.)
+    };
+    let width = badge_width(ui, &label, size, compact);
+    let left = match placement {
+        ListenerBadge::Player { left, .. } => left,
+        ListenerBadge::Right(right) | ListenerBadge::OnArt(right) => right - vec2(width, 0.),
+    };
+    let rect = r(left.x, left.y - radius, width, radius * 2.);
+    let bg = if on_art {
+        Color32::from_black_alpha(155)
+    } else if reading.count().is_some() {
+        p.tint
+    } else {
+        mix(p.side, p.dim, 0.10)
+    };
+    fill(ui, rect, radius, bg);
+    if !compact {
+        border(ui, rect, radius, fade(fg, 0.22));
+    }
+    let c = left + vec2(inset + 6. * scale, 0.);
+    headphones(ui, c, scale, fg);
+    text(
+        ui,
+        left + vec2(inset + 19. * scale, 0.),
+        &label,
+        size,
+        true,
+        fg,
+        width - inset - 19. * scale - 2.,
+    );
+    let hint = match reading {
+        Reading::Known { count, .. } => format!(
+            "{}\n{}",
+            msg("Сейчас слушают  ·  {}", &[&count]),
+            reading.hint()
+        ),
+        _ => format!("{}\n{}", tr("Сейчас слушают"), reading.hint()),
+    };
+    ui.interact(
+        rect,
+        ui.next_auto_id()
+            .with(("listeners", rect.min.x.to_bits(), rect.min.y.to_bits())),
+        Sense::hover(),
+    )
+    .on_hover_text(hint);
+    width + inset
+}
+
 #[derive(Clone, Copy)]
 pub struct Palette {
     pub dark: bool,

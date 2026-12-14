@@ -2,6 +2,7 @@
 use crate::model::{Entry, Station};
 use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 const CALM: &[&str] = &[
     "chillout",
@@ -65,6 +66,15 @@ pub struct Picks {
     pub vintage: Vec<Station>,
     pub world: Vec<Station>,
     pub discoveries: Vec<Station>,
+    pub popular: Vec<Station>,
+    pub spotlight: Vec<Station>,
+    pub collections: Vec<Collection>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Collection {
+    pub tag: &'static str,
+    pub stations: Arc<[Station]>,
 }
 
 fn normalized_tag(text: &str) -> String {
@@ -150,7 +160,7 @@ fn candidates<'a>(
     stations: &'a [Station],
     favorites: &[Station],
     history: &[Entry],
-) -> Vec<Candidate<'a>> {
+) -> (Vec<Candidate<'a>>, HashMap<String, f64>) {
     let mut interest = HashMap::<String, f64>::new();
     let mut recent = HashMap::new();
     let liked: HashSet<_> = favorites.iter().map(|s| s.id.as_str()).collect();
@@ -210,7 +220,7 @@ fn candidates<'a>(
             tags,
         });
     }
-    result
+    (result, interest)
 }
 
 // Re-score after each pick so a prolific country or style does not take every slot.
@@ -267,7 +277,7 @@ pub fn make_wave(
     exclude_id: &str,
 ) -> Vec<Station> {
     let genre = normalized_tag(genre);
-    let items = candidates(stations, favorites, history);
+    let (items, _) = candidates(stations, favorites, history);
     let pool: Vec<_> = items
         .iter()
         .filter(|item| {
@@ -296,6 +306,53 @@ fn discard(pool: &mut Vec<&Candidate<'_>>, picks: &[Station]) {
     pool.retain(|item| !picks.iter().any(|s| s.id == item.station.id));
 }
 
+// Build once per recommendation refresh. Reserve scarce styles first, then
+// rank the covers by the same listening history and favorites as My Wave.
+fn collections(
+    items: &[Candidate<'_>],
+    interest: &HashMap<String, f64>,
+    seed: u64,
+) -> Vec<Collection> {
+    let mut pool: Vec<_> = items.iter().filter(|item| !item.spoken).collect();
+    let mut mixes = Vec::new();
+    for tag in [
+        "soundtrack",
+        "game",
+        "hip hop",
+        "lofi",
+        "reggae",
+        "classical",
+        "ambient",
+        "jazz",
+        "electronic",
+        "rock",
+        "dance",
+        "pop",
+    ] {
+        let matches: Vec<_> = pool
+            .iter()
+            .copied()
+            .filter(|item| item.tags.iter().any(|t| t == tag))
+            .collect();
+        if matches.is_empty() {
+            continue;
+        }
+        let key = format!("{seed}/mix/{tag}");
+        let stations = take(&matches, 8, &key, false, |item| item.taste);
+        discard(&mut pool, &stations);
+        let score = interest.get(tag).copied().unwrap_or_default() + random_score(&key);
+        mixes.push((
+            score,
+            Collection {
+                tag,
+                stations: stations.into(),
+            },
+        ));
+    }
+    mixes.sort_by(|a, b| b.0.total_cmp(&a.0));
+    mixes.into_iter().map(|(_, mix)| mix).collect()
+}
+
 pub fn daily_picks(
     stations: &[Station],
     favorites: &[Station],
@@ -309,7 +366,7 @@ pub fn daily_picks(
         17..=21 => "energy",
         _ => "calm",
     };
-    let items = candidates(stations, favorites, history);
+    let (items, interest) = candidates(stations, favorites, history);
     let mut pool: Vec<_> = items.iter().filter(|item| !item.spoken).collect();
     let personal = take(&pool, 8, &format!("{seed}/personal"), false, |item| {
         let art = if item.station.local_logo.is_empty() {
@@ -338,6 +395,24 @@ pub fn daily_picks(
         item.taste * 0.25
     });
     discard(&mut pool, &world);
+    // Keep the remaining shelves distinct and rank popularity by catalog clicks,
+    // independently of the optional live listener counter.
+    pool.sort_by_key(|item| std::cmp::Reverse(item.station.clicks));
+    let popular: Vec<_> = pool
+        .iter()
+        .take(10)
+        .map(|item| item.station.clone())
+        .collect();
+    discard(&mut pool, &popular);
+    let spotlight = take(&pool, 4, &format!("{seed}/spotlight"), true, |item| {
+        item.taste * 0.4
+            + if item.station.local_logo.is_empty() {
+                0.
+            } else {
+                0.4
+            }
+    });
+    discard(&mut pool, &spotlight);
     if pool.iter().filter(|item| !item.familiar).count() >= 8 {
         pool.retain(|item| !item.familiar);
     }
@@ -353,6 +428,9 @@ pub fn daily_picks(
         vintage,
         world,
         discoveries,
+        popular,
+        spotlight,
+        collections: collections(&items, &interest, seed),
     }
 }
 
@@ -474,16 +552,23 @@ mod tests {
         let picks = day(20261213);
         assert_eq!(picks, day(20261213));
         assert_ne!(picks.personal, day(20261214).personal);
+        assert_ne!(picks.spotlight, day(20261214).spotlight);
+        assert!(picks
+            .popular
+            .windows(2)
+            .all(|pair| pair[0].clicks >= pair[1].clicks));
         let shelves = [
             &picks.personal,
             &picks.moment,
             &picks.world,
             &picks.vintage,
             &picks.discoveries,
+            &picks.popular,
+            &picks.spotlight,
         ];
-        assert_eq!(shelves.map(Vec::len), [8, 6, 8, 6, 8]);
+        assert_eq!(shelves.map(Vec::len), [8, 6, 8, 6, 8, 10, 4]);
         let ids: HashSet<_> = shelves.into_iter().flatten().map(|s| &s.id).collect();
-        assert_eq!(ids.len(), 36);
+        assert_eq!(ids.len(), 50);
         let countries: HashSet<_> = picks.world.iter().map(|s| s.code.as_str()).collect();
         assert_eq!(countries.len(), 8);
         assert!(!countries.contains(""));
@@ -502,6 +587,36 @@ mod tests {
                 .len(),
             8
         );
+    }
+
+    #[test]
+    fn collections_use_real_distinct_stations_and_prioritize_listener_interests() {
+        let mut stations = bundled();
+        stations.push(stations[0].clone());
+        stations.push(Station {
+            id: "another-id".into(),
+            ..stations[1].clone()
+        });
+        let liked = sample("liked", &["hip-hop"]);
+        let picks = daily_picks(&stations, &[liked], &[], 12, 12);
+        assert_eq!(picks.collections.len(), 12);
+        assert_eq!(picks.collections[0].tag, "hip hop");
+        let mut ids = HashSet::new();
+        let mut urls = HashSet::new();
+        for mix in &picks.collections {
+            assert!((1..=8).contains(&mix.stations.len()));
+            for s in mix.stations.iter() {
+                assert!(s.tags.iter().any(|t| t == mix.tag));
+                assert!(ids.insert(&s.id));
+                assert!(urls.insert(&s.url));
+            }
+        }
+        let history = [Entry {
+            at: 100,
+            station: sample("played", &["soundtrack"]),
+        }];
+        let updated = daily_picks(&stations, &[], &history, 12, 12);
+        assert_eq!(updated.collections[0].tag, "soundtrack");
     }
 
     #[test]

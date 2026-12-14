@@ -69,6 +69,7 @@ pub struct Radio {
     pub p: Palette,
     pub player: Player,
     pub art: Art,
+    pub audience: crate::audience::Audience,
     pub desktop: Option<Desktop>,
     pub slide: usize,
     pub list_query: String,
@@ -86,6 +87,7 @@ pub struct Radio {
     pub draft: Station,
     pub folder_id: String,
     pub folder_name: String,
+    pub cover_draft: crate::covers::CoverDraft,
     pub form_error: String,
     pub query: String,
     pub focus_search: bool,
@@ -101,6 +103,7 @@ pub struct Radio {
     pub loading_topic: bool,
     pub mini: bool,
     pub normal_size: Vec2,
+    pub zoom_wheel: f32,
     pub maximized: bool,
     pub quit: bool,
     pub t: f32,
@@ -135,6 +138,8 @@ impl Radio {
     }
     pub fn init(ctx: &Context, lib: Library, online: bool) -> Self {
         crate::i18n::select(&lib.settings.language);
+        // Use the same persisted scale and limits for mouse, keys and buttons.
+        ctx.options_mut(|o| o.zoom_with_keyboard = false);
         fonts(ctx);
         let all: Vec<Station> = serde_json::from_slice(include_bytes!("../assets/stations.json"))
             .expect("bundled stations");
@@ -157,6 +162,7 @@ impl Radio {
             list_query: String::new(),
             all,
             art: Art::new(ctx, online),
+            audience: crate::audience::Audience::new(ctx, online),
             desktop: None,
             page: Page::Home,
             picks: Default::default(),
@@ -170,6 +176,7 @@ impl Radio {
             draft: Station::default(),
             folder_id: String::new(),
             folder_name: String::new(),
+            cover_draft: Default::default(),
             form_error: String::new(),
             query: String::new(),
             focus_search: false,
@@ -185,6 +192,7 @@ impl Radio {
             loading_topic: false,
             mini: false,
             normal_size: vec2(1320., 884.),
+            zoom_wheel: 0.,
             maximized: false,
             quit: false,
             t: 0.,
@@ -320,6 +328,24 @@ impl Radio {
         }
         self.changed()
     }
+    pub fn listeners_changed(&mut self) {
+        self.audience.enable(self.lib.settings.show_listeners);
+        if !self.lib.settings.show_listeners {
+            self.filter_draft.clear_listeners();
+            for page in self
+                .back
+                .iter_mut()
+                .chain(&mut self.ahead)
+                .chain(std::iter::once(&mut self.page))
+            {
+                if let Page::Search(filters, _) = page {
+                    filters.clear_listeners();
+                }
+            }
+        }
+        self.changed();
+    }
+
     pub fn popup(&mut self, d: Dialog) {
         if d == Dialog::Filters {
             self.filter_draft = match &self.page {
@@ -331,6 +357,16 @@ impl Radio {
         self.before = self.lib.settings.clone();
         self.search_at = None;
         self.focus_folder = d == Dialog::Folder;
+        if self.focus_folder {
+            let cover = self
+                .lib
+                .folders
+                .iter()
+                .find(|f| !self.folder_id.is_empty() && f.id == self.folder_id)
+                .map(|f| f.cover.clone())
+                .unwrap_or_default();
+            self.cover_draft = crate::covers::CoverDraft::new(cover);
+        }
         self.dialog = Some(d);
         self.form_error.clear()
     }
@@ -369,6 +405,7 @@ impl Radio {
         }
     }
     fn open_page(&mut self, page: Page) {
+        self.audience.page_changed();
         self.request += 1;
         self.reset_scroll = true;
         self.dialog = None;
@@ -388,15 +425,16 @@ impl Radio {
             self.load_world = false;
             self.loading = true;
             self.spawn(|| Reply::Countries(catalog::countries()))
-        } else if page == Page::Home {
+        } else if matches!(page, Page::Home | Page::Mixes) {
             self.refresh(false)
         }
     }
     pub fn search(&mut self) {
-        let filters = Filters {
-            name: self.query.trim().to_owned(),
-            ..Default::default()
+        let mut filters = match &self.page {
+            Page::Search(f, _) if f.needs_listeners() => f.clone(),
+            _ => Filters::default(),
         };
+        filters.name = self.query.trim().to_owned();
         let page = Page::Search(filters, "Результаты поиска".into());
         if matches!(self.page, Page::Search(..)) {
             self.open_page(page)
@@ -547,7 +585,18 @@ impl Radio {
         if self.search_at.is_some_and(|t| t <= now) {
             self.search()
         }
-        self.replies();
+        self.audience.enable(self.lib.settings.show_listeners);
+        // Keep the row under a pressed pointer stable until click/drag ends.
+        if !matches!(self.page, Page::Search(..))
+            || !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released())
+        {
+            self.replies();
+            self.audience.advance(now);
+        }
+        if self.lib.settings.show_listeners && (self.player.active() || self.page == Page::Playing)
+        {
+            self.audience.reading(&self.player.current, true);
+        }
         let date = Local::now();
         if date.hour() != self.hour || date.num_days_from_ce() as u64 != self.day {
             self.refresh(false)
@@ -647,6 +696,8 @@ impl Radio {
     }
     pub fn frame(&mut self, ctx: &Context) {
         crate::i18n::select(&self.lib.settings.language);
+        let was_mini = self.mini;
+        self.handle_zoom(ctx);
         self.update_state(ctx);
         self.shortcuts(ctx);
         CentralPanel::default()
@@ -662,6 +713,7 @@ impl Radio {
         if !self.mini {
             self.dialogs(ctx)
         }
+        self.apply_zoom(ctx, was_mini);
         if let Some((msg, end)) = &self.toast {
             if Instant::now() < *end && !self.mini {
                 Area::new("notice".into())
